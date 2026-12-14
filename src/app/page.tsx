@@ -23,7 +23,7 @@ export default function Landing() {
   }, [app.ready, app.user, app.profile, router]);
   if (!app.ready || app.user) return <Spinner />;
 
-  const sample = WORDS.find((w) => w.en === "docile") ?? WORDS[0];
+  const sample = WORDS.find((w) => w.en === "abdomen") ?? WORDS[0];
 
   return (
     <div className="min-h-dvh overflow-hidden">
@@ -68,7 +68,7 @@ export default function Landing() {
             </div>
             <h3 lang="en" className="en text-center text-5xl font-extrabold">{sample.en}</h3>
             <p className="mt-3 text-center text-xl font-semibold text-brand-700">{sample.he}</p>
-            <div className="mt-5 rounded-2xl bg-sun-100/70 p-4 text-[15px] leading-relaxed">💡 {sample.mnemonic || "הדוס הצייתן: דוס-יל עושה כל מה שאומרים לו."}</div>
+            <div className="mt-5 rounded-2xl bg-sun-100/70 p-4 text-[15px] leading-relaxed">💡 {sample.mnemonic || "אבא דומם על הבטן: אבא שוכב דומם על הספה ומחזיק את הבטן אחרי ארוחת שישי."}</div>
           </div>
         </div>
       </section>
