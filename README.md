@@ -56,9 +56,10 @@ npm run build      # בונה אתר סטטי לתיקייה out/
 ## מבנה הקוד
 
 ```
-data/words-base.json         המילים שחולצו מה-PDF (+ רמת קושי לפי שכיחות באנגלית)
+data/words-base.json         רשימת המילים באנגלית (+ רמת קושי לפי שכיחות באנגלית)
+data/translations/*.tsv      התרגומים לעברית (ניסוח שלנו), שורה לכל מילה: word<TAB>תרגום. המשמעות הראשונה (עד פסיק) היא זו שמופיעה בבחנים
 data/associations/*.tsv      האסוציאציות, שורה לכל מילה: word<TAB>text  (**מודגש** נתמך)
-scripts/build-words.mjs      מאחד את השניים ומחשב משפחות מילים → src/data/words.json
+scripts/build-words.mjs      מאחד את שלושתם ומחשב משפחות מילים → src/data/words.json
 src/lib/srs.ts               מנוע החזרה המרווחת
 src/lib/placement.ts         מבחן המיקום האדפטיבי
 src/lib/plan.ts              תוכנית הלימוד לפי תאריך המבחן, רצף ימים
