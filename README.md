@@ -30,17 +30,18 @@ npm run build      # בונה אתר סטטי לתיקייה out/
 
 אין באתר הרשמה עצמית ולא נשמר שום אימייל, רק שם משתמש וסיסמה.
 
-כדי לפתוח משתמש (או להחליף לו סיסמה):
+**עם Supabase (הדרך הרגילה):** ב-SQL Editor של Supabase, אחרי שהרצת פעם אחת את `supabase/migrations/0003_admin_users.sql`:
 
-1. פותחים את `scripts/create-user.mjs` ומשנים את שלוש השורות למעלה: `USERNAME`, `PASSWORD` (לפחות 6 תווים), `DISPLAY_NAME`.
-2. מריצים `npm run create-user`.
+```sql
+select wordup_admin.create_user('dana', 'dana1234', 'דנה');  -- פתיחה, או החלפת סיסמה/שם
+select wordup_admin.delete_user('dana');                      -- מחיקה (כולל כל הנתונים שלו)
+select * from wordup_admin.users;                             -- רשימת משתמשים
+select * from wordup_admin.ratings;                           -- דירוגי האסוציאציות, מהגרוע לטוב
+```
 
-כדי למחוק משתמש: משנים בקובץ `DELETE = true` ומריצים שוב.
-אפשר גם בלי לערוך את הקובץ: `npm run create-user -- dana dana1234 "דנה"`.
+אין צורך במפתחות במחשב שלך. הפונקציות האלה זמינות רק מה-SQL Editor, לא מהאתר. ב-Supabase מכבים פעם אחת את **Allow new users to sign up** (Authentication → Sign In / Providers).
 
-**לפני חיבור Supabase:** הסקריפט שומר את המשתמש ב-`src/config/accounts.json` (רק hash של הסיסמה). אחרי ההרצה עושים `git commit -am "users" && git push`, ו-Vercel מעלה גרסה חדשה תוך דקה.
-
-**אחרי חיבור Supabase:** מוסיפים ל-`.env.local` במחשב שלך את `SUPABASE_SERVICE_ROLE_KEY` (Project Settings → API). הסקריפט יוצר את המשתמש ישירות ב-Supabase והוא יכול להיכנס מיד, בלי commit. את המפתח הזה לא מעלים ל-git ולא ל-Vercel. ב-Supabase מכבים פעם אחת את **Allow new users to sign up** (Authentication → Sign In / Providers).
+**לפני חיבור Supabase (מצב מקומי):** משנים את שלוש השורות למעלה ב-`scripts/create-user.mjs` ומריצים `npm run create-user`, ואחר כך `git commit -am "users" && git push`. (הסקריפט עובד גם מול Supabase אם שמים `SUPABASE_SERVICE_ROLE_KEY` ב-`.env.local`.)
 
 הערה טכנית: Supabase דורש מזהה כניסה פנימי, אז הסקריפט יוצר אותו כ-`<שם-משתמש>@wordup.local`. זו לא כתובת אמיתית ולא נשלח אליה כלום.
 
@@ -48,16 +49,18 @@ npm run build      # בונה אתר סטטי לתיקייה out/
 
 מתחת לכל אסוציאציה (בכרטיסיות, בלמידה וברשימת המילים) יש דירוג של 1–5 כוכבים. כדי לראות את התוצאות, מהממוצע הנמוך לגבוה:
 
-```bash
-npm run ratings          # טבלה בטרמינל + קובץ ratings.csv שנפתח באקסל
+```sql
+select * from wordup_admin.ratings;   -- ב-SQL Editor של Supabase
 ```
+
+(או `npm run ratings` עם מפתח service ב-`.env.local`, שמוציא גם קובץ ratings.csv לאקסל.)
 
 הדירוגים נאספים במרכז רק אחרי חיבור Supabase (עד אז הם נשמרים בדפדפן של כל משתמש). כשמשנים אסוציאציה, הדירוגים של הגרסה הישנה לא נספרים עליה.
 
 ## חיבור Supabase
 
 1. פותחים פרויקט ב-[Supabase](https://supabase.com).
-2. מריצים את המיגרציות `supabase/migrations/0001_init.sql` ואז `0002_mnemonic_votes.sql` (ב-SQL Editor, או `supabase db push`). היא יוצרת את הטבלאות `profiles`, `word_progress`, `daily_activity`, טריגר שיוצר פרופיל לכל משתמש חדש, ו-RLS כך שכל משתמש רואה רק את הנתונים שלו.
+2. מריצים את המיגרציות `supabase/migrations/0001_init.sql`, `0002_mnemonic_votes.sql` ו-`0003_admin_users.sql` לפי הסדר (ב-SQL Editor, או `supabase db push`). היא יוצרת את הטבלאות `profiles`, `word_progress`, `daily_activity`, טריגר שיוצר פרופיל לכל משתמש חדש, ו-RLS כך שכל משתמש רואה רק את הנתונים שלו.
 3. מעתיקים את `.env.example` ל-`.env.local` וממלאים את `NEXT_PUBLIC_SUPABASE_URL` ו-`NEXT_PUBLIC_SUPABASE_ANON_KEY` (Project Settings → API).
 4. מוסיפים גם את `SUPABASE_SERVICE_ROLE_KEY` ל-`.env.local` ופותחים משתמשים עם `npm run create-user` (ראו "ניהול משתמשים" למעלה).
 

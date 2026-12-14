@@ -1,8 +1,9 @@
 -- 1-5 star ratings of built-in mnemonics, so the admin can find and fix weak ones.
--- Read the results with: npm run ratings
+-- See the results in the SQL Editor: select * from wordup_admin.ratings;  (after 0003)
 create table if not exists public.mnemonic_votes (
   user_id uuid not null references auth.users (id) on delete cascade,
   word_id int not null,
+  word text not null default '',
   vote smallint not null check (vote between 1 and 5),
   mnemonic text not null default '',
   updated_at timestamptz not null default now(),

@@ -6,6 +6,7 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { DayActivity, MnemonicVote, Profile, WordProgress } from "../types";
 import { AuthError, type AuthUser, type Repo } from "./types";
+import { WORD_BY_ID } from "../words";
 
 type ProgressRow = {
   user_id: string;
@@ -175,6 +176,7 @@ export class SupabaseRepo implements Repo {
     const { error } = await this.db.from("mnemonic_votes").upsert({
       user_id: userId,
       word_id: v.wordId,
+      word: WORD_BY_ID.get(v.wordId)?.en ?? "",
       vote: v.vote,
       mnemonic: v.mnemonic,
     });
