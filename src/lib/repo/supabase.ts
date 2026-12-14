@@ -62,7 +62,11 @@ export class SupabaseRepo implements Repo {
   private db: SupabaseClient;
 
   constructor(url: string, anonKey: string) {
-    this.db = createClient(url, anonKey, { auth: { persistSession: true, autoRefreshToken: true } });
+    this.db = createClient(url, anonKey, {
+      auth: { persistSession: true, autoRefreshToken: true },
+      // Never hang forever on a stuck request: fail after 15s so the UI can show an error.
+      global: { fetch: fetchWithTimeout },
+    });
   }
 
   async currentUser(): Promise<AuthUser | null> {
@@ -189,6 +193,13 @@ export class SupabaseRepo implements Repo {
   }
 }
 
+const REQUEST_TIMEOUT_MS = 15000;
+function fetchWithTimeout(input: RequestInfo | URL, init?: RequestInit) {
+  const timeout = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
+  const signal = init?.signal ? AbortSignal.any([init.signal, timeout]) : timeout;
+  return fetch(input, { ...init, signal });
+}
+
 function usernameOf(u: { email?: string; user_metadata?: { username?: string } }): string {
   return u.user_metadata?.username || (u.email ?? "").split("@")[0];
 }
@@ -213,5 +224,6 @@ function mapProfile(r: any): Profile {
 function translate(msg?: string): string {
   if (!msg) return "משהו השתבש, נסו שוב";
   if (/invalid login/i.test(msg)) return "שם משתמש או סיסמה שגויים";
+  if (/abort|timeout|timed out|failed to fetch|network/i.test(msg)) return "אין חיבור לשרת. בדקו את החיבור לאינטרנט ונסו שוב";
   return msg;
 }

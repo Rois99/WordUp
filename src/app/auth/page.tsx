@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useApp } from "@/lib/store";
+import { AuthError } from "@/lib/repo";
 import { Button, Spinner } from "@/components/ui";
 import { IconLogo } from "@/components/icons";
 import { Footer } from "@/components/Footer";
@@ -31,7 +32,8 @@ export default function AuthPage() {
     try {
       await app.signIn(username, password);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "משהו השתבש");
+      const msg = (err as { message?: string } | null)?.message;
+      setError(err instanceof AuthError ? err.message : msg ? `משהו השתבש: ${msg}` : "משהו השתבש");
     } finally {
       setBusy(false);
     }
