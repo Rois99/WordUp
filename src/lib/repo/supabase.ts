@@ -4,7 +4,7 @@
  * Schema: supabase/migrations/0001_init.sql
  */
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import type { DayActivity, Profile, WordProgress } from "../types";
+import type { DayActivity, MnemonicVote, Profile, WordProgress } from "../types";
 import { AuthError, type AuthUser, type Repo } from "./types";
 
 type ProgressRow = {
@@ -156,6 +156,35 @@ export class SupabaseRepo implements Repo {
       answers: d.answers,
       goal_met: d.goalMet,
     });
+    if (error) throw error;
+  }
+
+  async loadVotes(userId: string): Promise<MnemonicVote[]> {
+    const { data, error } = await this.db.from("mnemonic_votes").select("*").eq("user_id", userId);
+    if (error) throw error;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return (data ?? []).map((r: any) => ({
+      wordId: r.word_id,
+      vote: r.vote,
+      comment: r.comment ?? undefined,
+      mnemonic: r.mnemonic ?? "",
+      updatedAt: new Date(r.updated_at).getTime(),
+    }));
+  }
+
+  async saveVote(userId: string, v: MnemonicVote) {
+    const { error } = await this.db.from("mnemonic_votes").upsert({
+      user_id: userId,
+      word_id: v.wordId,
+      vote: v.vote,
+      comment: v.comment ?? null,
+      mnemonic: v.mnemonic,
+    });
+    if (error) throw error;
+  }
+
+  async deleteVote(userId: string, wordId: number) {
+    const { error } = await this.db.from("mnemonic_votes").delete().eq("user_id", userId).eq("word_id", wordId);
     if (error) throw error;
   }
 }

@@ -1,4 +1,4 @@
-import type { DayActivity, Profile, WordProgress } from "../types";
+import type { DayActivity, MnemonicVote, Profile, WordProgress } from "../types";
 
 export interface AuthUser {
   id: string;
@@ -26,6 +26,10 @@ export interface Repo {
 
   loadActivity(userId: string): Promise<DayActivity[]>;
   saveActivity(userId: string, day: DayActivity): Promise<void>;
+
+  loadVotes(userId: string): Promise<MnemonicVote[]>;
+  saveVote(userId: string, vote: MnemonicVote): Promise<void>;
+  deleteVote(userId: string, wordId: number): Promise<void>;
 }
 
 export class AuthError extends Error {}

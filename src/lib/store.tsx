@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import type { DayActivity, Profile, Rating, WordProgress } from "./types";
+import type { DayActivity, MnemonicVote, Profile, Rating, WordProgress } from "./types";
 import { getRepo, type AuthUser } from "./repo";
 import { buildPlan, currentStreak, type StudyPlan } from "./plan";
 import { markKnown, newProgress, schedule } from "./srs";
@@ -13,6 +13,7 @@ interface AppState {
   profile: Profile | null;
   progress: Map<number, WordProgress>;
   activity: DayActivity[];
+  votes: Map<number, MnemonicVote>;
 }
 
 interface AppApi extends AppState {
@@ -33,6 +34,8 @@ interface AppApi extends AppState {
   updateWord(wordId: number, patch: Partial<WordProgress>): void;
   addXp(xp: number): void;
   resetProgress(): Promise<void>;
+  /** Thumbs up/down (+ optional comment) on a built-in mnemonic; null removes the vote. */
+  voteMnemonic(wordId: number, mnemonic: string, vote: 1 | -1 | null, comment?: string): Promise<void>;
 }
 
 const Ctx = createContext<AppApi | null>(null);
@@ -48,7 +51,7 @@ export function goalXpFor(plan: StudyPlan | null, dailyMinutes: number): number 
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const repo = useMemo(() => getRepo(), []);
-  const [state, setState] = useState<AppState>({ ready: false, user: null, profile: null, progress: new Map(), activity: [] });
+  const [state, setState] = useState<AppState>({ ready: false, user: null, profile: null, progress: new Map(), activity: [], votes: new Map() });
   const dirty = useRef<Set<number>>(new Set());
   // Mirror of `state` for event handlers; setters below update it synchronously too.
   const stateRef = useRef(state);
@@ -59,15 +62,23 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const loadUser = useCallback(
     async (user: AuthUser | null) => {
       if (!user) {
-        setState({ ready: true, user: null, profile: null, progress: new Map(), activity: [] });
+        setState({ ready: true, user: null, profile: null, progress: new Map(), activity: [], votes: new Map() });
         return;
       }
-      const [profile, prog, activity] = await Promise.all([
+      const [profile, prog, activity, votes] = await Promise.all([
         repo.loadProfile(user.id),
         repo.loadProgress(user.id),
         repo.loadActivity(user.id),
+        repo.loadVotes(user.id).catch(() => [] as MnemonicVote[]),
       ]);
-      const next = { ready: true, user, profile, progress: new Map(prog.map((p) => [p.wordId, p])), activity };
+      const next = {
+        ready: true,
+        user,
+        profile,
+        progress: new Map(prog.map((p) => [p.wordId, p])),
+        activity,
+        votes: new Map(votes.map((v) => [v.wordId, v])),
+      };
       stateRef.current = next;
       setState(next);
     },
@@ -220,6 +231,21 @@ export function AppProvider({ children }: { children: ReactNode }) {
       await repo.resetProgress(s.user.id);
       dirty.current.clear();
       setState((st) => ({ ...st, progress: new Map(), activity: [] }));
+    },
+    async voteMnemonic(wordId, mnemonic, vote, comment) {
+      const s = stateRef.current;
+      if (!s.user) return;
+      const votes = new Map(s.votes);
+      let saved: MnemonicVote | null = null;
+      if (vote === null) votes.delete(wordId);
+      else {
+        saved = { wordId, vote, comment: comment?.trim() || undefined, mnemonic, updatedAt: Date.now() };
+        votes.set(wordId, saved);
+      }
+      stateRef.current = { ...s, votes };
+      setState((st) => ({ ...st, votes }));
+      if (saved) await repo.saveVote(s.user.id, saved);
+      else await repo.deleteVote(s.user.id, wordId);
     },
   };
 

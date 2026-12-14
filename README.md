@@ -44,10 +44,20 @@ npm run build      # בונה אתר סטטי לתיקייה out/
 
 הערה טכנית: Supabase דורש מזהה כניסה פנימי, אז הסקריפט יוצר אותו כ-`<שם-משתמש>@wordup.local`. זו לא כתובת אמיתית ולא נשלח אליה כלום.
 
+## דירוג אסוציאציות
+
+מתחת לכל אסוציאציה (בכרטיסיות, בלמידה וברשימת המילים) יש 👍 / 👎. אחרי 👎 אפשר לכתוב הערה או הצעה. כדי לראות את התוצאות, מהגרועה לטובה:
+
+```bash
+npm run ratings          # טבלה בטרמינל + קובץ ratings.csv שנפתח באקסל
+```
+
+הדירוגים נאספים במרכז רק אחרי חיבור Supabase (עד אז הם נשמרים בדפדפן של כל משתמש). כשמשנים אסוציאציה, הדירוגים של הגרסה הישנה לא נספרים עליה.
+
 ## חיבור Supabase
 
 1. פותחים פרויקט ב-[Supabase](https://supabase.com).
-2. מריצים את המיגרציה `supabase/migrations/0001_init.sql` (ב-SQL Editor, או `supabase db push`). היא יוצרת את הטבלאות `profiles`, `word_progress`, `daily_activity`, טריגר שיוצר פרופיל לכל משתמש חדש, ו-RLS כך שכל משתמש רואה רק את הנתונים שלו.
+2. מריצים את המיגרציות `supabase/migrations/0001_init.sql` ואז `0002_mnemonic_votes.sql` (ב-SQL Editor, או `supabase db push`). היא יוצרת את הטבלאות `profiles`, `word_progress`, `daily_activity`, טריגר שיוצר פרופיל לכל משתמש חדש, ו-RLS כך שכל משתמש רואה רק את הנתונים שלו.
 3. מעתיקים את `.env.example` ל-`.env.local` וממלאים את `NEXT_PUBLIC_SUPABASE_URL` ו-`NEXT_PUBLIC_SUPABASE_ANON_KEY` (Project Settings → API).
 4. מוסיפים גם את `SUPABASE_SERVICE_ROLE_KEY` ל-`.env.local` ופותחים משתמשים עם `npm run create-user` (ראו "ניהול משתמשים" למעלה).
 

@@ -1,4 +1,4 @@
-import type { DayActivity, Profile, WordProgress } from "../types";
+import type { DayActivity, MnemonicVote, Profile, WordProgress } from "../types";
 import { AuthError, type AuthUser, type Repo } from "./types";
 import accounts from "@/config/accounts.json";
 
@@ -7,6 +7,7 @@ const K = {
   profile: (id: string) => `wordup:${id}:profile`,
   progress: (id: string) => `wordup:${id}:progress`,
   activity: (id: string) => `wordup:${id}:activity`,
+  votes: (id: string) => `wordup:${id}:votes`,
 };
 
 function read<T>(key: string, fallback: T): T {
@@ -97,5 +98,20 @@ export class LocalRepo implements Repo {
     all.push(day);
     all.sort((a, b) => a.day.localeCompare(b.day));
     write(K.activity(userId), all);
+  }
+
+  // Votes stay in this browser until Supabase is connected.
+  async loadVotes(userId: string) {
+    return Object.values(read<Record<number, MnemonicVote>>(K.votes(userId), {}));
+  }
+  async saveVote(userId: string, vote: MnemonicVote) {
+    const all = read<Record<number, MnemonicVote>>(K.votes(userId), {});
+    all[vote.wordId] = vote;
+    write(K.votes(userId), all);
+  }
+  async deleteVote(userId: string, wordId: number) {
+    const all = read<Record<number, MnemonicVote>>(K.votes(userId), {});
+    delete all[wordId];
+    write(K.votes(userId), all);
   }
 }
