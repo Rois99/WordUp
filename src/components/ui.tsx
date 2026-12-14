@@ -67,7 +67,7 @@ export function Pill({ children, className = "" }: { children: ReactNode; classN
 
 export function Spinner() {
   return (
-    <div className="grid min-h-dvh place-items-center">
+    <div className="grid min-h-dvh place-items-center" data-boot-spinner="" role="status" aria-label="טוען">
       <div className="h-10 w-10 animate-spin rounded-full border-4 border-brand-100 border-t-brand-500" />
     </div>
   );

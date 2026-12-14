@@ -86,7 +86,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
   );
 
   useEffect(() => {
-    repo.currentUser().then(loadUser).catch(() => setState((s) => ({ ...s, ready: true })));
+    // Never leave the app on the loading spinner: give up after 12s and show the login screen.
+    let done = false;
+    const giveUp = setTimeout(() => {
+      if (!done) setState((s) => (s.ready ? s : { ...s, ready: true }));
+    }, 12000);
+    repo
+      .currentUser()
+      .then(loadUser)
+      .catch(() => setState((s) => ({ ...s, ready: true })))
+      .finally(() => {
+        done = true;
+        clearTimeout(giveUp);
+      });
   }, [repo, loadUser]);
 
   // Persist changed words (debounced) and on tab hide.

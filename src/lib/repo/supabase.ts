@@ -195,9 +195,14 @@ export class SupabaseRepo implements Repo {
 
 const REQUEST_TIMEOUT_MS = 15000;
 function fetchWithTimeout(input: RequestInfo | URL, init?: RequestInit) {
-  const timeout = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
-  const signal = init?.signal ? AbortSignal.any([init.signal, timeout]) : timeout;
-  return fetch(input, { ...init, signal });
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), REQUEST_TIMEOUT_MS);
+  const outer = init?.signal;
+  if (outer) {
+    if (outer.aborted) ctrl.abort();
+    else outer.addEventListener("abort", () => ctrl.abort(), { once: true });
+  }
+  return fetch(input, { ...init, signal: ctrl.signal }).finally(() => clearTimeout(timer));
 }
 
 function usernameOf(u: { email?: string; user_metadata?: { username?: string } }): string {

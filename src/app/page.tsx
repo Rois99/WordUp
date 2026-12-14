@@ -21,7 +21,8 @@ export default function Landing() {
   useEffect(() => {
     if (app.ready && app.user) router.replace(app.profile?.onboarded ? "/home/" : "/onboarding/");
   }, [app.ready, app.user, app.profile, router]);
-  if (!app.ready || app.user) return <Spinner />;
+  // Show the landing page right away; only logged-in users get a spinner while redirecting.
+  if (app.ready && app.user) return <Spinner />;
 
   const sample = WORDS.find((w) => w.en === "abdomen") ?? WORDS[0];
 
