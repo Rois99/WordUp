@@ -34,8 +34,8 @@ interface AppApi extends AppState {
   updateWord(wordId: number, patch: Partial<WordProgress>): void;
   addXp(xp: number): void;
   resetProgress(): Promise<void>;
-  /** Thumbs up/down (+ optional comment) on a built-in mnemonic; null removes the vote. */
-  voteMnemonic(wordId: number, mnemonic: string, vote: 1 | -1 | null, comment?: string): Promise<void>;
+  /** 1-5 star rating of a built-in mnemonic; null removes the rating. */
+  voteMnemonic(wordId: number, mnemonic: string, vote: number | null): Promise<void>;
 }
 
 const Ctx = createContext<AppApi | null>(null);
@@ -232,14 +232,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
       dirty.current.clear();
       setState((st) => ({ ...st, progress: new Map(), activity: [] }));
     },
-    async voteMnemonic(wordId, mnemonic, vote, comment) {
+    async voteMnemonic(wordId, mnemonic, vote) {
       const s = stateRef.current;
       if (!s.user) return;
       const votes = new Map(s.votes);
       let saved: MnemonicVote | null = null;
       if (vote === null) votes.delete(wordId);
       else {
-        saved = { wordId, vote, comment: comment?.trim() || undefined, mnemonic, updatedAt: Date.now() };
+        saved = { wordId, vote: Math.max(1, Math.min(5, Math.round(vote))), mnemonic, updatedAt: Date.now() };
         votes.set(wordId, saved);
       }
       stateRef.current = { ...s, votes };

@@ -166,7 +166,6 @@ export class SupabaseRepo implements Repo {
     return (data ?? []).map((r: any) => ({
       wordId: r.word_id,
       vote: r.vote,
-      comment: r.comment ?? undefined,
       mnemonic: r.mnemonic ?? "",
       updatedAt: new Date(r.updated_at).getTime(),
     }));
@@ -177,7 +176,6 @@ export class SupabaseRepo implements Repo {
       user_id: userId,
       word_id: v.wordId,
       vote: v.vote,
-      comment: v.comment ?? null,
       mnemonic: v.mnemonic,
     });
     if (error) throw error;

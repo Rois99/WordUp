@@ -6,7 +6,7 @@ import { WORD_BY_ID, distractors, shortHe, shuffle } from "@/lib/words";
 import { sfx, speak } from "@/lib/sound";
 import { useApp } from "@/lib/store";
 import { Button, LEVEL_COLOR, LEVEL_LABEL, Pill } from "./ui";
-import { IconBulb, IconCheck, IconPencil, IconThumbDown, IconThumbUp, IconSpeaker, IconX } from "./icons";
+import { IconBulb, IconCheck, IconPencil, IconSpeaker, IconStar, IconX } from "./icons";
 
 export function useFx() {
   const { profile } = useApp();
@@ -92,69 +92,37 @@ export function Mnemonic({ word, compact = false }: { word: Word; compact?: bool
   );
 }
 
-/** Thumbs up/down on the built-in mnemonic, with an optional comment on thumbs down. */
+const STAR_LABELS = ["לא עוזרת בכלל", "חלשה", "בסדר", "טובה", "מעולה"];
+
+/** 1-5 star rating of the built-in mnemonic. Clicking the current rating removes it. */
 function VoteBar({ word }: { word: Word }) {
   const app = useApp();
   const current = app.votes.get(word.id);
-  // A vote on an older version of the mnemonic does not count for the current one.
-  const vote = current && current.mnemonic === word.mnemonic ? current.vote : null;
-  const [asking, setAsking] = useState(false);
-  const [comment, setComment] = useState(current?.comment ?? "");
-  const [thanks, setThanks] = useState(false);
+  // A rating of an older version of the mnemonic does not count for the current one.
+  const vote = current && current.mnemonic === word.mnemonic && current.vote >= 1 ? current.vote : 0;
+  const [hover, setHover] = useState(0);
+  const shown = hover || vote;
   const stop = (e: SyntheticEvent) => e.stopPropagation();
 
-  const send = (v: 1 | -1 | null, c?: string) => {
-    app.voteMnemonic(word.id, word.mnemonic, v, c).catch(() => {});
-    setThanks(v !== null);
-  };
-
   return (
-    <div className="mt-2 border-t border-sun-400/30 pt-2" onClick={stop} onKeyDown={stop}>
-      <div className="flex items-center gap-2 text-xs text-muted">
-        <span>{thanks && !asking ? "תודה על הדירוג!" : "האסוציאציה עוזרת לזכור?"}</span>
-        <div className="mr-auto flex gap-1">
+    <div className="mt-2 flex items-center gap-2 border-t border-sun-400/30 pt-2 text-xs text-muted" onClick={stop} onKeyDown={stop}>
+      <span id={`rate-${word.id}`}>{shown ? STAR_LABELS[shown - 1] : "דרגו את האסוציאציה:"}</span>
+      <div className="mr-auto flex" role="radiogroup" aria-labelledby={`rate-${word.id}`} onMouseLeave={() => setHover(0)}>
+        {[1, 2, 3, 4, 5].map((n) => (
           <button
+            key={n}
             type="button"
-            aria-pressed={vote === 1}
-            aria-label="האסוציאציה טובה"
-            onClick={() => { setAsking(false); send(vote === 1 ? null : 1); }}
-            className={`rounded-lg p-1.5 transition hover:bg-mint-100 ${vote === 1 ? "bg-mint-100 text-mint-700" : "text-muted"}`}
+            role="radio"
+            aria-checked={vote === n}
+            aria-label={`${n} מתוך 5: ${STAR_LABELS[n - 1]}`}
+            onMouseEnter={() => setHover(n)}
+            onClick={() => app.voteMnemonic(word.id, word.mnemonic, vote === n ? null : n).catch(() => {})}
+            className={`rounded p-0.5 transition ${n <= shown ? "text-sun-500" : "text-muted"} hover:scale-110`}
           >
-            <IconThumbUp size={18} filled={vote === 1} />
+            <IconStar size={20} filled={n <= shown} />
           </button>
-          <button
-            type="button"
-            aria-pressed={vote === -1}
-            aria-label="האסוציאציה לא טובה"
-            onClick={() => {
-              if (vote === -1) { setAsking(false); send(null); return; }
-              send(-1, comment);
-              setAsking(true);
-            }}
-            className={`rounded-lg p-1.5 transition hover:bg-rose-100 ${vote === -1 ? "bg-rose-100 text-rose-700" : "text-muted"}`}
-          >
-            <IconThumbDown size={18} filled={vote === -1} />
-          </button>
-        </div>
+        ))}
       </div>
-      {asking && (
-        <form
-          className="mt-2 flex gap-2"
-          onSubmit={(e) => { e.preventDefault(); send(-1, comment); setAsking(false); }}
-        >
-          <label className="sr-only" htmlFor={`vote-c-${word.id}`}>מה לא עובד באסוציאציה?</label>
-          <input
-            id={`vote-c-${word.id}`}
-            autoFocus
-            value={comment}
-            onChange={(e) => setComment(e.target.value)}
-            maxLength={300}
-            placeholder="מה לא עובד? יש לך רעיון יותר טוב? (לא חובה)"
-            className="min-w-0 flex-1 rounded-lg border border-line bg-white px-2 py-1.5 text-sm outline-none focus:border-brand-400"
-          />
-          <Button size="sm" variant="sun" type="submit">שליחה</Button>
-        </form>
-      )}
     </div>
   );
 }

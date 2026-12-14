@@ -1,10 +1,9 @@
--- Thumbs up/down on built-in mnemonics, so the admin can find and fix weak ones.
+-- 1-5 star ratings of built-in mnemonics, so the admin can find and fix weak ones.
 -- Read the results with: npm run ratings
 create table if not exists public.mnemonic_votes (
   user_id uuid not null references auth.users (id) on delete cascade,
   word_id int not null,
-  vote smallint not null check (vote in (-1, 1)),
-  comment text check (char_length(comment) <= 300),
+  vote smallint not null check (vote between 1 and 5),
   mnemonic text not null default '',
   updated_at timestamptz not null default now(),
   primary key (user_id, word_id)

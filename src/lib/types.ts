@@ -75,11 +75,11 @@ export interface DayActivity {
 /** Rating after answering: again = forgot, hard, good, easy. */
 export type Rating = 1 | 2 | 3 | 4;
 
-/** A user's thumbs up/down on a built-in mnemonic (collected to improve them). */
+/** A user's 1-5 star rating of a built-in mnemonic (collected to improve them). */
 export interface MnemonicVote {
   wordId: number;
-  vote: 1 | -1;
-  comment?: string;
+  /** 1 (useless) to 5 (excellent). */
+  vote: number;
   /** The mnemonic text that was rated, so votes on since-rewritten mnemonics can be told apart. */
   mnemonic: string;
   updatedAt: number;
