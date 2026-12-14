@@ -2,8 +2,7 @@ import type { DayActivity, Profile, WordProgress } from "../types";
 
 export interface AuthUser {
   id: string;
-  /** Username (local mode) or email (Supabase). */
-  email: string;
+  username: string;
   displayName?: string;
 }
 

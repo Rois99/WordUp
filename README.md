@@ -28,35 +28,28 @@ npm run build      # בונה אתר סטטי לתיקייה out/
 
 ## ניהול משתמשים
 
-אין באתר הרשמה עצמית. רק מי שפתחת לו משתמש יכול להיכנס.
+אין באתר הרשמה עצמית ולא נשמר שום אימייל, רק שם משתמש וסיסמה.
 
-**במצב מקומי (לפני Supabase):**
+כדי לפתוח משתמש (או להחליף לו סיסמה):
 
-```bash
-npm run add-user -- dana 'Secret123' "דנה כהן"   # הוספה או החלפת סיסמה
-npm run remove-user -- dana                      # הסרה
-npm run list-users                               # רשימה
-git commit -am "users" && git push                # Vercel מעלה גרסה חדשה תוך דקה
-```
+1. פותחים את `scripts/create-user.mjs` ומשנים את שלוש השורות למעלה: `USERNAME`, `PASSWORD` (לפחות 6 תווים), `DISPLAY_NAME`.
+2. מריצים `npm run create-user`.
 
-בקובץ נשמר רק hash של הסיסמה, לא הסיסמה עצמה.
+כדי למחוק משתמש: משנים בקובץ `DELETE = true` ומריצים שוב.
+אפשר גם בלי לערוך את הקובץ: `npm run create-user -- dana dana1234 "דנה"`.
 
-**עם Supabase:**
+**לפני חיבור Supabase:** הסקריפט שומר את המשתמש ב-`src/config/accounts.json` (רק hash של הסיסמה). אחרי ההרצה עושים `git commit -am "users" && git push`, ו-Vercel מעלה גרסה חדשה תוך דקה.
 
-1. ב-Supabase: Authentication → Sign In / Providers → לכבות **Allow new users to sign up** (כך שאף אחד לא יוכל להירשם בעצמו).
-2. כדי לפתוח משתמש: Authentication → Users → **Add user → Create new user**.
-   - Email: `<שם-משתמש>@wordup.local` (למשל `dana@wordup.local`). המשתמש נכנס לאתר עם `dana` בלבד.
-   - סיסמה לבחירתך, ולסמן **Auto Confirm User**.
-3. כדי לחסום משתמש: באותו מסך → Delete user (או Ban).
+**אחרי חיבור Supabase:** מוסיפים ל-`.env.local` במחשב שלך את `SUPABASE_SERVICE_ROLE_KEY` (Project Settings → API). הסקריפט יוצר את המשתמש ישירות ב-Supabase והוא יכול להיכנס מיד, בלי commit. את המפתח הזה לא מעלים ל-git ולא ל-Vercel. ב-Supabase מכבים פעם אחת את **Allow new users to sign up** (Authentication → Sign In / Providers).
 
-אפשר לשנות את הסיומת `wordup.local` עם המשתנה `NEXT_PUBLIC_LOGIN_EMAIL_DOMAIN`.
+הערה טכנית: Supabase דורש מזהה כניסה פנימי, אז הסקריפט יוצר אותו כ-`<שם-משתמש>@wordup.local`. זו לא כתובת אמיתית ולא נשלח אליה כלום.
 
 ## חיבור Supabase
 
 1. פותחים פרויקט ב-[Supabase](https://supabase.com).
-2. מריצים את המיגרציה `supabase/migrations/0001_init.sql` (ב-SQL Editor, או `supabase db push`). היא יוצרת את הטבלאות `profiles`, `word_progress`, `daily_activity`, טריגר שיוצר פרופיל בהרשמה, ו-RLS כך שכל משתמש רואה רק את הנתונים שלו.
+2. מריצים את המיגרציה `supabase/migrations/0001_init.sql` (ב-SQL Editor, או `supabase db push`). היא יוצרת את הטבלאות `profiles`, `word_progress`, `daily_activity`, טריגר שיוצר פרופיל לכל משתמש חדש, ו-RLS כך שכל משתמש רואה רק את הנתונים שלו.
 3. מעתיקים את `.env.example` ל-`.env.local` וממלאים את `NEXT_PUBLIC_SUPABASE_URL` ו-`NEXT_PUBLIC_SUPABASE_ANON_KEY` (Project Settings → API).
-4. פותחים משתמשים כמו שמוסבר ב"ניהול משתמשים" למעלה.
+4. מוסיפים גם את `SUPABASE_SERVICE_ROLE_KEY` ל-`.env.local` ופותחים משתמשים עם `npm run create-user` (ראו "ניהול משתמשים" למעלה).
 
 זהו. `src/lib/repo/index.ts` בוחר אוטומטית ב-Supabase כשהמשתנים קיימים.
 

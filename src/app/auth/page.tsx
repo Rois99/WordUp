@@ -55,6 +55,10 @@ export default function AuthPage() {
             </Button>
           </form>
           <p className="mt-5 text-center text-sm text-muted">אין לך חשבון? הגישה ניתנת בהזמנה בלבד. פנו אלינו כדי לקבל שם משתמש.</p>
+          <p className="mt-2 text-center text-xs text-muted">
+            נשמרים רק שם המשתמש ונתוני הלמידה שלך, רק לצורך מתן השירות, ולא מועברים לאף אחד.{" "}
+            <Link href="/terms/" className="font-semibold underline underline-offset-2">תנאים ופרטיות</Link>
+          </p>
         </div>
         <Footer />
       </div>

@@ -3,7 +3,7 @@
 
 create table if not exists public.profiles (
   id uuid primary key references auth.users (id) on delete cascade,
-  email text,
+  username text unique,
   display_name text not null default '',
   exam_type text not null default 'psychometric' check (exam_type in ('psychometric', 'amirnet', 'other')),
   exam_date date,
@@ -55,12 +55,16 @@ create trigger profiles_touch before update on public.profiles for each row exec
 drop trigger if exists word_progress_touch on public.word_progress;
 create trigger word_progress_touch before update on public.word_progress for each row execute function public.touch_updated_at();
 
--- Create a profile row automatically on signup
+-- Create a profile row automatically when scripts/create-user.mjs adds a user
 create or replace function public.handle_new_user() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
-  insert into public.profiles (id, email, display_name)
-  values (new.id, new.email, coalesce(new.raw_user_meta_data ->> 'display_name', ''))
+  insert into public.profiles (id, username, display_name)
+  values (
+    new.id,
+    coalesce(new.raw_user_meta_data ->> 'username', split_part(new.email, '@', 1)),
+    coalesce(new.raw_user_meta_data ->> 'display_name', '')
+  )
   on conflict (id) do nothing;
   return new;
 end $$;

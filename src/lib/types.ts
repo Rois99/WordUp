@@ -46,7 +46,7 @@ export type ExamType = "psychometric" | "amirnet" | "other";
 
 export interface Profile {
   id: string;
-  email: string;
+  username: string;
   displayName: string;
   examType: ExamType;
   /** ISO date (yyyy-mm-dd) or null when the user has no exam date. */

@@ -76,7 +76,7 @@ function Settings() {
       </section>
 
       <section className="card space-y-3 p-5">
-        <div className="text-sm text-muted">מחובר/ת כ-<bdi lang="en" className="en">{p.email}</bdi></div>
+        <div className="text-sm text-muted">מחובר/ת כ-<bdi lang="en" className="en">{p.username}</bdi></div>
         <div className="text-xs text-muted">אחסון: {app.repoKind === "supabase" ? "שרת (Supabase), מסונכרן בין מכשירים" : "מקומי בדפדפן"}</div>
         <Button variant="secondary" className="w-full" onClick={async () => { await app.signOut(); router.replace("/"); }}>התנתקות</Button>
         {!confirmReset ? (

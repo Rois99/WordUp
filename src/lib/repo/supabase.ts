@@ -67,16 +67,17 @@ export class SupabaseRepo implements Repo {
   async currentUser(): Promise<AuthUser | null> {
     const { data } = await this.db.auth.getSession();
     const u = data.session?.user;
-    return u ? { id: u.id, email: u.email ?? "" } : null;
+    return u ? { id: u.id, username: usernameOf(u) } : null;
   }
 
   async signIn(username: string, password: string): Promise<AuthUser> {
-    // Users are created by the admin in the Supabase dashboard as <username>@<LOGIN_EMAIL_DOMAIN>.
-    const email = username.includes("@") ? username.trim() : `${username.trim().toLowerCase()}@${LOGIN_EMAIL_DOMAIN}`;
-    const { data, error } = await this.db.auth.signInWithPassword({ email, password });
+    // Supabase Auth needs an internal identifier; scripts/create-user.mjs creates
+    // <username>@<LOGIN_EMAIL_DOMAIN>. It is never a real address and nothing is ever sent to it.
+    const key = username.trim().toLowerCase();
+    const { data, error } = await this.db.auth.signInWithPassword({ email: `${key}@${LOGIN_EMAIL_DOMAIN}`, password });
     if (error || !data.user) throw new AuthError(translate(error?.message));
     const meta = data.user.user_metadata as { display_name?: string } | undefined;
-    return { id: data.user.id, email: data.user.email ?? email, displayName: meta?.display_name || username.split("@")[0] };
+    return { id: data.user.id, username: usernameOf(data.user), displayName: meta?.display_name || key };
   }
 
   async signOut() {
@@ -93,7 +94,7 @@ export class SupabaseRepo implements Repo {
   async saveProfile(p: Profile) {
     const { error } = await this.db.from("profiles").upsert({
       id: p.id,
-      email: p.email,
+      username: p.username,
       display_name: p.displayName,
       exam_type: p.examType,
       exam_date: p.examDate,
@@ -159,11 +160,15 @@ export class SupabaseRepo implements Repo {
   }
 }
 
+function usernameOf(u: { email?: string; user_metadata?: { username?: string } }): string {
+  return u.user_metadata?.username || (u.email ?? "").split("@")[0];
+}
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function mapProfile(r: any): Profile {
   return {
     id: r.id,
-    email: r.email ?? "",
+    username: r.username ?? "",
     displayName: r.display_name ?? "",
     examType: r.exam_type ?? "psychometric",
     examDate: r.exam_date,

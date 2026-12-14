@@ -37,7 +37,7 @@ interface Account {
 /**
  * Local implementation of the Repo, used until Supabase credentials are
  * configured. Accounts come from src/config/accounts.json (managed with
- * `npm run add-user`); progress lives in the browser's localStorage.
+ * `npm run create-user`); progress lives in the browser's localStorage.
  */
 export class LocalRepo implements Repo {
   readonly kind = "local" as const;
@@ -56,7 +56,7 @@ export class LocalRepo implements Repo {
     const key = username.trim().toLowerCase();
     const acc = (accounts as Account[]).find((a) => a.username === key);
     if (!acc || (await sha256(acc.salt + password)) !== acc.hash) throw new AuthError("שם משתמש או סיסמה שגויים");
-    const au: AuthUser = { id: `local-${acc.username}`, email: acc.username, displayName: acc.name };
+    const au: AuthUser = { id: `local-${acc.username}`, username: acc.username, displayName: acc.name };
     write(K.session, au);
     return au;
   }
@@ -66,7 +66,11 @@ export class LocalRepo implements Repo {
   }
 
   async loadProfile(userId: string) {
-    return read<Profile | null>(K.profile(userId), null);
+    const p = read<(Profile & { email?: string }) | null>(K.profile(userId), null);
+    if (!p) return null;
+    // Profiles saved before the switch to usernames had an `email` field instead.
+    const { email, ...rest } = p;
+    return { ...rest, username: p.username || email || userId.replace(/^local-/, "") };
   }
   async saveProfile(profile: Profile) {
     write(K.profile(profile.id), profile);

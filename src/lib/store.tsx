@@ -151,8 +151,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
         // First login of this account (on this device, in local mode)
         await repo.saveProfile({
           id: user.id,
-          email: user.email,
-          displayName: user.displayName || user.email.split("@")[0],
+          username: user.username,
+          displayName: user.displayName || user.username,
           examType: "psychometric",
           examDate: null,
           dailyMinutes: 20,
