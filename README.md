@@ -30,16 +30,7 @@ npm run build      # בונה אתר סטטי לתיקייה out/
 
 אין באתר הרשמה עצמית ולא נשמר שום אימייל, רק שם משתמש וסיסמה.
 
-**עם Supabase (הדרך הרגילה):** ב-SQL Editor של Supabase, אחרי שהרצת פעם אחת את `supabase/migrations/0003_admin_users.sql`:
-
-```sql
-select wordup_admin.create_user('dana', 'dana1234', 'דנה');  -- פתיחה, או החלפת סיסמה/שם
-select wordup_admin.delete_user('dana');                      -- מחיקה (כולל כל הנתונים שלו)
-select * from wordup_admin.users;                             -- רשימת משתמשים
-select * from wordup_admin.ratings;                           -- דירוגי האסוציאציות, מהגרוע לטוב
-```
-
-אין צורך במפתחות במחשב שלך. הפונקציות האלה זמינות רק מה-SQL Editor, לא מהאתר. ב-Supabase מכבים פעם אחת את **Allow new users to sign up** (Authentication → Sign In / Providers).
+**עם Supabase:** פותחים משתמשים מה-SQL Editor של Supabase עם פונקציות ניהול שלא נשמרות בריפו (נמצאות אצל בעל האתר). ב-Supabase מכבים פעם אחת את **Allow new users to sign up** (Authentication → Sign In / Providers).
 
 **לפני חיבור Supabase (מצב מקומי):** משנים את שלוש השורות למעלה ב-`scripts/create-user.mjs` ומריצים `npm run create-user`, ואחר כך `git commit -am "users" && git push`. (הסקריפט עובד גם מול Supabase אם שמים `SUPABASE_SERVICE_ROLE_KEY` ב-`.env.local`.)
 
@@ -49,18 +40,14 @@ select * from wordup_admin.ratings;                           -- דירוגי ה
 
 מתחת לכל אסוציאציה (בכרטיסיות, בלמידה וברשימת המילים) יש דירוג של 1–5 כוכבים. כדי לראות את התוצאות, מהממוצע הנמוך לגבוה:
 
-```sql
-select * from wordup_admin.ratings;   -- ב-SQL Editor של Supabase
-```
-
-(או `npm run ratings` עם מפתח service ב-`.env.local`, שמוציא גם קובץ ratings.csv לאקסל.)
+צפייה בתוצאות: דרך פונקציות הניהול ב-SQL Editor, או `npm run ratings` עם מפתח service ב-`.env.local` (מוציא גם קובץ ratings.csv לאקסל).
 
 הדירוגים נאספים במרכז רק אחרי חיבור Supabase (עד אז הם נשמרים בדפדפן של כל משתמש). כשמשנים אסוציאציה, הדירוגים של הגרסה הישנה לא נספרים עליה.
 
 ## חיבור Supabase
 
 1. פותחים פרויקט ב-[Supabase](https://supabase.com).
-2. מריצים את המיגרציות `supabase/migrations/0001_init.sql`, `0002_mnemonic_votes.sql` ו-`0003_admin_users.sql` לפי הסדר (ב-SQL Editor, או `supabase db push`). היא יוצרת את הטבלאות `profiles`, `word_progress`, `daily_activity`, טריגר שיוצר פרופיל לכל משתמש חדש, ו-RLS כך שכל משתמש רואה רק את הנתונים שלו.
+2. מריצים את המיגרציות `supabase/migrations/0001_init.sql`, ואז `0002_mnemonic_votes.sql` (ב-SQL Editor, או `supabase db push`). היא יוצרת את הטבלאות `profiles`, `word_progress`, `daily_activity`, טריגר שיוצר פרופיל לכל משתמש חדש, ו-RLS כך שכל משתמש רואה רק את הנתונים שלו.
 3. מעתיקים את `.env.example` ל-`.env.local` וממלאים את `NEXT_PUBLIC_SUPABASE_URL` ו-`NEXT_PUBLIC_SUPABASE_ANON_KEY` (Project Settings → API).
 4. מוסיפים גם את `SUPABASE_SERVICE_ROLE_KEY` ל-`.env.local` ופותחים משתמשים עם `npm run create-user` (ראו "ניהול משתמשים" למעלה).
 

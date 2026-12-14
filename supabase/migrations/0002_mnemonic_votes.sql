@@ -1,5 +1,4 @@
 -- 1-5 star ratings of built-in mnemonics, so the admin can find and fix weak ones.
--- See the results in the SQL Editor: select * from wordup_admin.ratings;  (after 0003)
 create table if not exists public.mnemonic_votes (
   user_id uuid not null references auth.users (id) on delete cascade,
   word_id int not null,
