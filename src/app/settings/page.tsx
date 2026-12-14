@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { useApp } from "@/lib/store";
 import { Button } from "@/components/ui";
+import { FontScaleControl } from "@/components/FontScale";
 import type { ExamType } from "@/lib/types";
 import { addDays, todayKey } from "@/lib/dates";
 
@@ -64,6 +65,10 @@ function Settings() {
       </section>
 
       <section className="card space-y-3 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <span className="font-semibold">גודל טקסט</span>
+          <FontScaleControl />
+        </div>
         <label className="flex items-center justify-between">
           <span className="font-semibold">צלילים והגייה אוטומטית</span>
           <input type="checkbox" checked={p.soundOn} onChange={(e) => app.updateProfile({ soundOn: e.target.checked })} className="h-5 w-5 accent-brand-500" />
@@ -71,14 +76,14 @@ function Settings() {
       </section>
 
       <section className="card space-y-3 p-5">
-        <div className="text-sm text-muted">מחובר/ת כ-<bdi className="en">{p.email}</bdi></div>
+        <div className="text-sm text-muted">מחובר/ת כ-<bdi lang="en" className="en">{p.email}</bdi></div>
         <div className="text-xs text-muted">אחסון: {app.repoKind === "supabase" ? "שרת (Supabase), מסונכרן בין מכשירים" : "מקומי בדפדפן"}</div>
         <Button variant="secondary" className="w-full" onClick={async () => { await app.signOut(); router.replace("/"); }}>התנתקות</Button>
         {!confirmReset ? (
-          <Button variant="ghost" className="w-full text-rose-500" onClick={() => setConfirmReset(true)}>איפוס כל ההתקדמות</Button>
+          <Button variant="ghost" className="w-full text-rose-700" onClick={() => setConfirmReset(true)}>איפוס כל ההתקדמות</Button>
         ) : (
           <div className="rounded-2xl bg-rose-100 p-3 text-center">
-            <p className="mb-2 text-sm font-semibold text-rose-500">בטוחים? כל ההתקדמות תימחק ותעשו שוב מבחן מיקום.</p>
+            <p className="mb-2 text-sm font-semibold text-rose-700">בטוחים? כל ההתקדמות תימחק ותעשו שוב מבחן מיקום.</p>
             <div className="flex gap-2">
               <Button variant="danger" className="flex-1" onClick={async () => { await app.resetProgress(); await app.updateProfile({ onboarded: false, placementDone: false, levelEstimates: {} }); router.replace("/onboarding/"); }}>כן, לאפס</Button>
               <Button variant="secondary" className="flex-1" onClick={() => setConfirmReset(false)}>ביטול</Button>

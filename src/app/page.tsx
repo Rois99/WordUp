@@ -6,6 +6,7 @@ import { useApp } from "@/lib/store";
 import { LinkButton, Spinner } from "@/components/ui";
 import { IconLogo, IconBulb, IconBrain, IconCalendar, IconGame } from "@/components/icons";
 import { TOTAL_WORDS, WORDS } from "@/lib/words";
+import { Footer } from "@/components/Footer";
 
 const FEATURES = [
   { icon: IconBulb, title: "אסוציאציה לכל מילה", text: "משפט מצחיק בעברית שנשמע כמו המילה ומחבר אותה לפירוש. ככה היא נתקעת בראש." },
@@ -36,7 +37,7 @@ export default function Landing() {
         </LinkButton>
       </header>
 
-      <section className="relative mx-auto grid max-w-6xl items-center gap-10 px-5 pb-16 pt-6 md:grid-cols-2 md:pt-14">
+      <main id="main"><section className="relative mx-auto grid max-w-6xl items-center gap-10 px-5 pb-16 pt-6 md:grid-cols-2 md:pt-14">
         <div className="pointer-events-none absolute -left-40 -top-20 h-96 w-96 rounded-full bg-brand-200/40 blur-3xl" />
         <div className="pointer-events-none absolute -right-20 bottom-0 h-72 w-72 rounded-full bg-coral-100 blur-3xl" />
         <div className="relative">
@@ -63,9 +64,9 @@ export default function Landing() {
           <div className="card relative p-7">
             <div className="mb-4 flex justify-between text-xs font-bold">
               <span className="rounded-full bg-brand-500 px-2.5 py-1 text-white">מילה חדשה ✨</span>
-              <span className="rounded-full bg-sun-100 px-2.5 py-1 text-sun-500">🔥 12 ימים ברצף</span>
+              <span className="rounded-full bg-sun-100 px-2.5 py-1 text-sun-700">🔥 12 ימים ברצף</span>
             </div>
-            <h3 className="en text-center text-5xl font-extrabold">{sample.en}</h3>
+            <h3 lang="en" className="en text-center text-5xl font-extrabold">{sample.en}</h3>
             <p className="mt-3 text-center text-xl font-semibold text-brand-700">{sample.he}</p>
             <div className="mt-5 rounded-2xl bg-sun-100/70 p-4 text-[15px] leading-relaxed">💡 {sample.mnemonic || "הדוס הצייתן: דוס-יל עושה כל מה שאומרים לו."}</div>
           </div>
@@ -82,7 +83,8 @@ export default function Landing() {
             <p className="text-sm leading-relaxed text-muted">{f.text}</p>
           </div>
         ))}
-      </section>
+      </section></main>
+      <Footer />
     </div>
   );
 }

@@ -152,10 +152,10 @@ function PlacementQuestion({ state, onAnswer }: { state: PlacementState; onAnswe
         <span>שאלה {state.answers.length + 1} מתוך {PLACEMENT_QUESTIONS}</span>
         <span>{"●".repeat(state.level)}{"○".repeat(5 - state.level)}</span>
       </div>
-      <h2 className="en py-6 text-center text-4xl font-extrabold">{word.en}</h2>
+      <h2 lang="en" className="en py-6 text-center text-4xl font-extrabold">{word.en}</h2>
       <div className="grid gap-2.5">
         {options.map((o) => (
-          <button key={o.id} onClick={() => choose(o.id)} className={`flex min-h-14 items-center justify-between rounded-2xl border-2 px-4 text-right font-semibold transition ${picked === null ? "border-line hover:border-brand-200 hover:bg-brand-50" : o.id === word.id ? "border-mint-500 bg-mint-100 text-mint-600" : picked === o.id ? "border-rose-500 bg-rose-100 text-rose-500" : "border-line opacity-50"}`}>
+          <button key={o.id} onClick={() => choose(o.id)} className={`flex min-h-14 items-center justify-between rounded-2xl border-2 px-4 text-right font-semibold transition ${picked === null ? "border-line hover:border-brand-200 hover:bg-brand-50" : o.id === word.id ? "border-mint-500 bg-mint-100 text-mint-700" : picked === o.id ? "border-rose-500 bg-rose-100 text-rose-700" : "border-line opacity-50"}`}>
             {shortHe(o)}
             {picked !== null && o.id === word.id && <IconCheck size={20} />}
             {picked === o.id && o.id !== word.id && <IconX size={20} />}
@@ -202,7 +202,7 @@ function PlacementResult({ onDone }: { onDone: () => void }) {
           <li>• בערך <b>{plan.minutesPerDay}</b> דקות ביום</li>
           {plan.daysLeft !== null && plan.daysLeft > 0 && <li>• {plan.daysLeft} ימים עד המבחן. מסיימים את כל המילים עד {heDate(plan.finishDay)}</li>}
           {plan.reviewOnlyFrom && <li>• מ-{heDate(plan.reviewOnlyFrom)} רק חזרות, כדי להגיע למבחן חדים</li>}
-          {!plan.onTrack && <li className="font-semibold text-coral-500">• שימו לב: הקצב דורש יותר זמן ממה שבחרתם. אפשר לשנות בהגדרות.</li>}
+          {!plan.onTrack && <li className="font-semibold text-coral-700">• שימו לב: הקצב דורש יותר זמן ממה שבחרתם. אפשר לשנות בהגדרות.</li>}
         </ul>
       </div>
       <Button size="lg" className="mt-6 w-full" onClick={onDone}>לדף הבית</Button>

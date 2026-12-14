@@ -77,7 +77,7 @@ function Session() {
           <IconX size={22} />
         </button>
         <ProgressBar value={idx / tasks.length} />
-        <span className="flex items-center gap-1 text-sm font-bold text-sun-500"><IconBolt size={16} />{app.today.xp}</span>
+        <span className="flex items-center gap-1 text-sm font-bold text-sun-700"><IconBolt size={16} />{app.today.xp}</span>
       </div>
       <div className="flex flex-1 items-start justify-center px-4 pb-10 pt-4 md:items-center">
         <div className="w-full" key={`${idx}-${task.wordId}`}>
@@ -129,7 +129,7 @@ function Summary({ stats, onMore }: { stats: SessionStats; onMore: () => void })
           <Box label="מילים חדשות" value={String(stats.newWords.size)} />
           <Box label="נקודות" value={`+${app.today.xp - stats.xpStart}`} />
         </div>
-        <div className="mb-6 flex items-center justify-center gap-2 rounded-2xl bg-coral-100 py-3 font-bold text-coral-500">
+        <div className="mb-6 flex items-center justify-center gap-2 rounded-2xl bg-coral-100 py-3 font-bold text-coral-700">
           <IconFlame size={20} /> רצף: {app.streak} ימים
         </div>
         <div className="flex flex-col gap-2">

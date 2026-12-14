@@ -51,7 +51,7 @@ function Quiz() {
             <div className="text-sm font-bold">לחזור על:</div>
             {wrong.map((w) => (
               <div key={w.id} className="flex justify-between rounded-xl bg-paper px-3 py-2 text-sm">
-                <span className="en font-bold">{w.en}</span>
+                <span lang="en" className="en font-bold">{w.en}</span>
                 <span className="text-muted">{w.he}</span>
               </div>
             ))}

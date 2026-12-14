@@ -50,7 +50,7 @@ export function Mnemonic({ word, compact = false }: { word: Word; compact?: bool
   if (editing) {
     return (
       <div className="rounded-2xl border-2 border-dashed border-sun-400 bg-sun-100/60 p-3 text-right" onClick={(e) => e.stopPropagation()}>
-        <label className="mb-1 block text-xs font-bold text-sun-500">האסוציאציה שלי (מה שאתם ממציאים נזכר הכי טוב!)</label>
+        <label className="mb-1 block text-xs font-bold text-sun-700">האסוציאציה שלי (מה שאתם ממציאים נזכר הכי טוב!)</label>
         <textarea
           autoFocus
           value={draft}
@@ -78,12 +78,12 @@ export function Mnemonic({ word, compact = false }: { word: Word; compact?: bool
   return (
     <div className={`group relative rounded-2xl bg-sun-100/70 text-right ${compact ? "p-2.5" : "p-3.5"}`}>
       <div className="flex items-start gap-2">
-        <span className="mt-0.5 text-sun-500"><IconBulb size={compact ? 18 : 20} /></span>
+        <span className="mt-0.5 text-sun-700"><IconBulb size={compact ? 18 : 20} /></span>
         <p className={`flex-1 leading-relaxed text-ink ${compact ? "text-sm" : "text-[15px]"}`}>
           {renderMnemonic(text)}
-          {custom && <span className="mr-1 text-xs font-bold text-sun-500">(שלי)</span>}
+          {custom && <span className="mr-1 text-xs font-bold text-sun-700">(שלי)</span>}
         </p>
-        <button onClick={(e) => { e.stopPropagation(); setDraft(custom ?? ""); setEditing(true); }} className="text-sun-500/70 hover:text-sun-500" aria-label="ערוך אסוציאציה" title="כתבו אסוציאציה משלכם">
+        <button onClick={(e) => { e.stopPropagation(); setDraft(custom ?? ""); setEditing(true); }} className="text-sun-700/80 hover:text-sun-700" aria-label="ערוך אסוציאציה" title="כתבו אסוציאציה משלכם">
           <IconPencil size={16} />
         </button>
       </div>
@@ -98,7 +98,7 @@ function renderMnemonic(t: string) {
     const bold = part.startsWith("**") && part.endsWith("**");
     const inner = bold ? part.slice(2, -2) : part;
     const segs = inner.split(/([A-Za-z][A-Za-z' -]*[A-Za-z]|[A-Za-z])/g).map((s, j) =>
-      /^[A-Za-z]/.test(s) ? <bdi key={j} className="en font-semibold">{s}</bdi> : <span key={j}>{s}</span>,
+      /^[A-Za-z]/.test(s) ? <bdi key={j} lang="en" className="en font-semibold">{s}</bdi> : <span key={j}>{s}</span>,
     );
     return bold ? <strong key={i} className="font-bold text-brand-700">{segs}</strong> : <span key={i}>{segs}</span>;
   });
@@ -113,7 +113,7 @@ function Family({ word }: { word: Word }) {
         const f = WORD_BY_ID.get(id)!;
         return (
           <span key={id} className="rounded-lg bg-paper px-2 py-0.5">
-            <bdi className="en font-semibold">{f.en}</bdi> <span className="text-muted">· {shortHe(f)}</span>
+            <bdi lang="en" className="en font-semibold">{f.en}</bdi> <span className="text-muted">· {shortHe(f)}</span>
           </span>
         );
       })}
@@ -135,7 +135,7 @@ export function IntroCard({ word, onNext, onKnown }: { word: Word; onNext: () =>
         <Pill className={LEVEL_COLOR[word.level]}>{LEVEL_LABEL[word.level]}</Pill>
       </div>
       <div className="flex items-center justify-center gap-3 py-4">
-        <h2 className="en text-4xl font-extrabold tracking-tight text-ink md:text-5xl">{word.en}</h2>
+        <h2 lang="en" className="en text-4xl font-extrabold tracking-tight text-ink md:text-5xl">{word.en}</h2>
         <SpeakButton text={word.en} />
       </div>
       <p className="mb-5 text-center text-xl font-semibold text-brand-700">{word.he}</p>
@@ -234,7 +234,7 @@ export function MultipleChoice({
       <div className="flex items-center justify-center gap-3 py-3">
         {direction === "en-he" ? (
           <>
-            <h2 className="en text-4xl font-extrabold">{word.en}</h2>
+            <h2 lang="en" className="en text-4xl font-extrabold">{word.en}</h2>
             <SpeakButton text={word.en} />
           </>
         ) : (
@@ -253,14 +253,14 @@ export function MultipleChoice({
                 state === "idle"
                   ? "border-line bg-white hover:border-brand-200 hover:bg-brand-50 active:scale-[.99]"
                   : state === "right"
-                    ? "animate-pop border-mint-500 bg-mint-100 text-mint-600"
+                    ? "animate-pop border-mint-500 bg-mint-100 text-mint-700"
                     : state === "wrong"
-                      ? "border-rose-500 bg-rose-100 text-rose-500"
+                      ? "border-rose-500 bg-rose-100 text-rose-700"
                       : "border-line bg-white opacity-50"
               }`}
             >
               <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-paper text-xs text-muted">{i + 1}</span>
-              <span className={`flex-1 ${direction === "he-en" ? "en text-left text-lg" : ""}`}>{direction === "en-he" ? shortHe(o) : o.en}</span>
+              <span lang={direction === "he-en" ? "en" : undefined} className={`flex-1 ${direction === "he-en" ? "en text-left text-lg" : ""}`}>{direction === "en-he" ? shortHe(o) : o.en}</span>
               {state === "right" && <IconCheck size={20} />}
               {state === "wrong" && <IconX size={20} />}
             </button>
@@ -279,7 +279,7 @@ function Feedback({ word, correct, onContinue }: { word: Word; correct: boolean;
     <div className="animate-rise mt-5 space-y-3">
       {!correct && (
         <div className="rounded-2xl bg-rose-100/60 p-3 text-center">
-          <span className="en text-lg font-bold">{word.en}</span> <span className="text-muted">=</span>{" "}
+          <span lang="en" className="en text-lg font-bold">{word.en}</span> <span className="text-muted">=</span>{" "}
           <span className="font-semibold">{word.he}</span>
         </div>
       )}
@@ -342,7 +342,7 @@ export function TypeAnswer({ word, onDone }: { word: Word; onDone: (r: AnswerRes
     <div className={`card mx-auto w-full max-w-xl p-6 ${result && !result.correct ? "animate-shake" : "animate-rise"}`}>
       <div className="mb-2 text-center text-sm font-semibold text-muted">כתבו את המילה באנגלית</div>
       <h2 className="py-3 text-center text-2xl font-bold md:text-3xl">{word.he}</h2>
-      <div className="en mb-3 text-center font-mono text-lg tracking-widest text-muted">{hint}</div>
+      <div lang="en" className="en mb-3 text-center font-mono text-lg tracking-widest text-muted">{hint}</div>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -360,7 +360,7 @@ export function TypeAnswer({ word, onDone }: { word: Word; onDone: (r: AnswerRes
           autoComplete="off"
           spellCheck={false}
           className={`en h-14 w-full rounded-2xl border-2 px-4 text-center text-2xl font-bold outline-none transition ${
-            result ? (result.correct ? "border-mint-500 bg-mint-100 text-mint-600" : "border-rose-500 bg-rose-100 text-rose-500") : "border-line focus:border-brand-400"
+            result ? (result.correct ? "border-mint-500 bg-mint-100 text-mint-700" : "border-rose-500 bg-rose-100 text-rose-700") : "border-line focus:border-brand-400"
           }`}
           placeholder="type here..."
         />
@@ -381,7 +381,7 @@ export function TypeAnswer({ word, onDone }: { word: Word; onDone: (r: AnswerRes
             {(!result.correct || result.typo) && (
               <div className="rounded-2xl bg-paper p-3 text-center">
                 {result.typo ? "כמעט! האיות הנכון: " : "התשובה: "}
-                <span className="en text-xl font-extrabold text-brand-700">{word.en}</span>
+                <span lang="en" className="en text-xl font-extrabold text-brand-700">{word.en}</span>
               </div>
             )}
             <Mnemonic word={word} compact />
@@ -410,7 +410,14 @@ export function Flashcard({ word, reverse = false, onRate }: { word: Word; rever
 
   return (
     <div className="mx-auto w-full max-w-xl">
-      <div className="flip h-[23rem] cursor-pointer select-none" onClick={() => setFlipped((f) => !f)}>
+      <div
+        className="flip h-[23rem] cursor-pointer select-none"
+        role="button"
+        tabIndex={0}
+        aria-pressed={flipped}
+        aria-label={flipped ? "הצד האחורי של הכרטיסייה. לחצו כדי להפוך חזרה" : "לחצו כדי להפוך את הכרטיסייה ולראות את הפירוש"}
+        onClick={() => setFlipped((f) => !f)}
+      >
         <div className={`flip-inner relative h-full w-full ${flipped ? "flipped" : ""}`}>
           <div className="flip-face card absolute inset-0 flex flex-col items-center justify-center gap-4 p-6">
             <Pill className={LEVEL_COLOR[word.level]}>{LEVEL_LABEL[word.level]}</Pill>
@@ -418,7 +425,7 @@ export function Flashcard({ word, reverse = false, onRate }: { word: Word; rever
               <h2 className="text-center text-3xl font-bold">{word.he}</h2>
             ) : (
               <div className="flex items-center gap-3">
-                <h2 className="en text-5xl font-extrabold">{word.en}</h2>
+                <h2 lang="en" className="en text-5xl font-extrabold">{word.en}</h2>
                 <SpeakButton text={word.en} />
               </div>
             )}
@@ -426,7 +433,7 @@ export function Flashcard({ word, reverse = false, onRate }: { word: Word; rever
           </div>
           <div className="flip-face flip-back card absolute inset-0 flex flex-col justify-center gap-4 overflow-y-auto p-6">
             <div className="flex items-center justify-center gap-3">
-              <h2 className="en text-3xl font-extrabold">{word.en}</h2>
+              <h2 lang="en" className="en text-3xl font-extrabold">{word.en}</h2>
               <SpeakButton text={word.en} />
             </div>
             <p className="text-center text-xl font-semibold text-brand-700">{word.he}</p>
@@ -435,9 +442,9 @@ export function Flashcard({ word, reverse = false, onRate }: { word: Word; rever
         </div>
       </div>
       <div className={`mt-4 grid grid-cols-4 gap-2 transition ${flipped ? "opacity-100" : "pointer-events-none opacity-0"}`}>
-        <RateBtn label="שכחתי" sub="1" className="bg-rose-100 text-rose-500" onClick={() => onRate(1)} />
-        <RateBtn label="קשה" sub="2" className="bg-coral-100 text-coral-500" onClick={() => onRate(2)} />
-        <RateBtn label="ידעתי" sub="3" className="bg-mint-100 text-mint-600" onClick={() => onRate(3)} />
+        <RateBtn label="שכחתי" sub="1" className="bg-rose-100 text-rose-700" onClick={() => onRate(1)} />
+        <RateBtn label="קשה" sub="2" className="bg-coral-100 text-coral-700" onClick={() => onRate(2)} />
+        <RateBtn label="ידעתי" sub="3" className="bg-mint-100 text-mint-700" onClick={() => onRate(3)} />
         <RateBtn label="קל!" sub="4" className="bg-brand-50 text-brand-600" onClick={() => onRate(4)} />
       </div>
     </div>

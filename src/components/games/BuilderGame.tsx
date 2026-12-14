@@ -78,7 +78,7 @@ function BuilderWord({ word, onCorrect, onNext }: { word: Word; onCorrect: () =>
         <h2 className="my-3 text-2xl font-bold">{word.he}</h2>
         <div dir="ltr" className="my-5 flex min-h-14 flex-wrap justify-center gap-1.5">
           {word.en.split("").map((_, k) => (
-            <span key={k} className={`grid h-12 w-10 place-items-center rounded-xl border-b-4 text-2xl font-extrabold uppercase ${status === "ok" ? "border-mint-500 bg-mint-100 text-mint-600" : status === "bad" ? "border-rose-500 bg-rose-100 text-rose-500" : "border-brand-200 bg-brand-50"}`}>
+            <span key={k} className={`grid h-12 w-10 place-items-center rounded-xl border-b-4 text-2xl font-extrabold uppercase ${status === "ok" ? "border-mint-500 bg-mint-100 text-mint-700" : status === "bad" ? "border-rose-500 bg-rose-100 text-rose-700" : "border-brand-200 bg-brand-50"}`}>
               {built[k] ?? ""}
             </span>
           ))}
@@ -95,7 +95,7 @@ function BuilderWord({ word, onCorrect, onNext }: { word: Word; onCorrect: () =>
         )}
         {status !== "play" && (
           <div className="animate-rise mt-5 space-y-3">
-            {status === "bad" && <div className="en text-xl font-extrabold text-brand-700">{word.en}</div>}
+            {status === "bad" && <div lang="en" className="en text-xl font-extrabold text-brand-700">{word.en}</div>}
             <Mnemonic word={word} compact />
             <div className="flex gap-2">
               {status === "bad" && <Button variant="secondary" onClick={() => { setPicked([]); setStatus("play"); }}>נסו שוב</Button>}

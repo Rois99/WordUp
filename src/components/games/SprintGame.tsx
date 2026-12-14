@@ -106,11 +106,11 @@ export function SprintGame({ onExit }: { onExit: () => void }) {
       {phase === "play" && card && (
         <div>
           <div className="mb-3 flex items-center justify-between font-bold">
-            <span className={`rounded-full px-3 py-1 ${left <= 10 ? "bg-rose-100 text-rose-500" : "bg-white"}`}>⏱ {left}</span>
-            <span className="rounded-full bg-sun-100 px-3 py-1 text-sun-500">x{1 + Math.floor(combo / 5)} · {score}</span>
+            <span className={`rounded-full px-3 py-1 ${left <= 10 ? "bg-rose-100 text-rose-700" : "bg-white"}`}>⏱ {left}</span>
+            <span className="rounded-full bg-sun-100 px-3 py-1 text-sun-700">x{1 + Math.floor(combo / 5)} · {score}</span>
           </div>
           <div className={`card p-8 text-center transition ${flash === "ok" ? "ring-4 ring-mint-500" : flash === "bad" ? "ring-4 ring-rose-500" : ""}`}>
-            <div className="en text-4xl font-extrabold">{card.word.en}</div>
+            <div lang="en" className="en text-4xl font-extrabold">{card.word.en}</div>
             <div className="my-4 text-muted">=</div>
             <div className="text-2xl font-bold text-brand-700">{card.shown}</div>
           </div>
@@ -129,7 +129,7 @@ export function SprintGame({ onExit }: { onExit: () => void }) {
             <div className="mt-4 space-y-1 text-right text-sm">
               <div className="font-bold">טעיתם ב:</div>
               {mistakes.slice(0, 8).map((w) => (
-                <div key={w.id} className="flex justify-between rounded-lg bg-paper px-3 py-1.5"><span className="en font-bold">{w.en}</span><span className="text-muted">{shortHe(w)}</span></div>
+                <div key={w.id} className="flex justify-between rounded-lg bg-paper px-3 py-1.5"><span lang="en" className="en font-bold">{w.en}</span><span className="text-muted">{shortHe(w)}</span></div>
               ))}
             </div>
           )}

@@ -70,7 +70,7 @@ function MatchRound({ onExit, onAgain }: { onExit: () => void; onAgain: () => vo
         <Button variant="ghost" size="sm" onClick={onExit}>← משחקים</Button>
         <div className="flex gap-3 text-sm font-bold">
           <span className="rounded-full bg-white px-3 py-1">⏱ {secs.toFixed(1)}</span>
-          <span className="rounded-full bg-white px-3 py-1 text-rose-500">✗ {misses}</span>
+          <span className="rounded-full bg-white px-3 py-1 text-rose-700">✗ {misses}</span>
         </div>
       </div>
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
@@ -81,9 +81,12 @@ function MatchRound({ onExit, onAgain }: { onExit: () => void; onAgain: () => vo
           return (
             <button
               key={t.key}
+              lang={t.lang}
+              aria-pressed={isSel}
+              disabled={isM}
               onClick={() => click(t)}
               className={`flex min-h-20 items-center justify-center rounded-2xl border-2 p-3 text-center font-bold transition ${
-                isM ? "scale-95 border-transparent bg-mint-100 text-mint-600 opacity-40" : isBad ? "animate-shake border-rose-500 bg-rose-100" : isSel ? "border-brand-500 bg-brand-50 text-brand-700" : "border-line bg-white hover:border-brand-200"
+                isM ? "scale-95 border-transparent bg-mint-100 text-mint-700 opacity-40" : isBad ? "animate-shake border-rose-500 bg-rose-100" : isSel ? "border-brand-500 bg-brand-50 text-brand-700" : "border-line bg-white hover:border-brand-200"
               } ${t.lang === "en" ? "en text-lg" : "text-[15px]"}`}
             >
               {t.text}

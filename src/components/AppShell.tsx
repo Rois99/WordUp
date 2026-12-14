@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { useApp } from "@/lib/store";
 import { Spinner } from "./ui";
+import { Footer } from "./Footer";
 import { IconCards, IconChart, IconFlame, IconGame, IconHome, IconList, IconLogo, IconSettings, IconBolt } from "./icons";
 
 const NAV = [
@@ -34,8 +35,9 @@ export function AppShell({ children, bare = false }: { children: ReactNode; bare
 
   return (
     <div className="min-h-dvh md:flex">
+      <a href="#main" className="skip-link">דילוג לתוכן הראשי</a>
       {/* Desktop side nav */}
-      <aside className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-1 border-l border-line bg-white p-4 md:flex">
+      <aside aria-label="ניווט ראשי" className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col gap-1 border-l border-line bg-white p-4 md:flex">
         <Link href="/home/" className="mb-6 flex items-center gap-2 px-2">
           <IconLogo size={36} />
           <span className="text-xl font-extrabold tracking-tight">WordUp</span>
@@ -43,7 +45,7 @@ export function AppShell({ children, bare = false }: { children: ReactNode; bare
         {NAV.map((n) => {
           const active = path?.startsWith(n.href);
           return (
-            <Link key={n.href} href={n.href} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 font-semibold transition ${active ? "bg-brand-50 text-brand-600" : "text-muted hover:bg-paper"}`}>
+            <Link key={n.href} href={n.href} aria-current={active ? "page" : undefined} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 font-semibold transition ${active ? "bg-brand-50 text-brand-600" : "text-muted hover:bg-paper"}`}>
               <n.icon size={22} /> {n.label}
             </Link>
           );
@@ -61,14 +63,14 @@ export function AppShell({ children, bare = false }: { children: ReactNode; bare
           </Link>
           <div className="hidden text-sm text-muted md:block">היי {app.profile.displayName || ""} 👋</div>
           <div className="flex items-center gap-2">
-            <span title="רצף ימים" className={`flex items-center gap-1 rounded-full px-3 py-1 text-sm font-bold ${app.streak > 0 ? "bg-coral-100 text-coral-500" : "bg-paper text-muted"}`}>
+            <span title="רצף ימים" className={`flex items-center gap-1 rounded-full px-3 py-1 text-sm font-bold ${app.streak > 0 ? "bg-coral-100 text-coral-700" : "bg-paper text-muted"}`}>
               <IconFlame size={18} /> {app.streak}
             </span>
-            <span title="נקודות היום מול היעד" className="flex items-center gap-1 rounded-full bg-sun-100 px-3 py-1 text-sm font-bold text-sun-500">
+            <span title="נקודות היום מול היעד" className="flex items-center gap-1 rounded-full bg-sun-100 px-3 py-1 text-sm font-bold text-sun-700">
               <IconBolt size={16} />
               <bdi dir="ltr">
                 {app.today.xp}
-                <span className="font-medium text-sun-500/70">/{app.goalXp}</span>
+                <span className="font-medium text-sun-700/80">/{app.goalXp}</span>
               </bdi>
             </span>
             <Link href="/settings/" className="grid h-9 w-9 place-items-center rounded-full bg-brand-50 text-brand-600 md:hidden" aria-label="הגדרות">
@@ -80,15 +82,16 @@ export function AppShell({ children, bare = false }: { children: ReactNode; bare
           <div className="h-full bg-gradient-to-l from-sun-400 to-coral-400 transition-all" style={{ width: `${goalPct * 100}%` }} />
         </div>
 
-        <main className="mx-auto w-full max-w-5xl flex-1 px-4 pb-28 pt-5 md:px-8 md:pb-10">{children}</main>
+        <main id="main" tabIndex={-1} className="mx-auto w-full max-w-5xl flex-1 px-4 pt-5 md:px-8">{children}</main>
+        <Footer className="pb-28 md:pb-8" />
 
         {/* Mobile bottom nav */}
-        <nav className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white md:hidden">
+        <nav aria-label="ניווט ראשי" className="safe-bottom fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white md:hidden">
           <div className="mx-auto flex max-w-md justify-between px-2">
             {NAV.map((n) => {
               const active = path?.startsWith(n.href);
               return (
-                <Link key={n.href} href={n.href} className={`flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-semibold ${active ? "text-brand-600" : "text-muted"}`}>
+                <Link key={n.href} href={n.href} aria-current={active ? "page" : undefined} className={`flex flex-1 flex-col items-center gap-0.5 py-2 text-[11px] font-semibold ${active ? "text-brand-600" : "text-muted"}`}>
                   <n.icon size={22} />
                   {n.label}
                 </Link>

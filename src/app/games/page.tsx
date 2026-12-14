@@ -7,9 +7,9 @@ import { SprintGame } from "@/components/games/SprintGame";
 import { BuilderGame } from "@/components/games/BuilderGame";
 
 const GAMES = [
-  { id: "match", emoji: "🔗", title: "התאמות", text: "חברו כל מילה לפירוש שלה, נגד השעון.", color: "from-brand-500 to-brand-400" },
-  { id: "sprint", emoji: "⚡", title: "ספרינט 60", text: "נכון או לא? כמה שיותר תשובות בדקה.", color: "from-coral-500 to-coral-400" },
-  { id: "builder", emoji: "🧩", title: "בונים מילה", text: "מסדרים אותיות למילה הנכונה. מעולה לאיות.", color: "from-mint-600 to-mint-500" },
+  { id: "match", emoji: "🔗", title: "התאמות", text: "חברו כל מילה לפירוש שלה, נגד השעון.", color: "from-brand-700 to-brand-500" },
+  { id: "sprint", emoji: "⚡", title: "ספרינט 60", text: "נכון או לא? כמה שיותר תשובות בדקה.", color: "from-coral-700 to-coral-500" },
+  { id: "builder", emoji: "🧩", title: "בונים מילה", text: "מסדרים אותיות למילה הנכונה. מעולה לאיות.", color: "from-mint-700 to-mint-600" },
 ] as const;
 
 export default function GamesPage() {

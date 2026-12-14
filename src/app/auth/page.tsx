@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useApp } from "@/lib/store";
 import { Button, Spinner } from "@/components/ui";
 import { IconLogo } from "@/components/icons";
+import { Footer } from "@/components/Footer";
 
 /** Login only: accounts are created by the admin (see README → "ניהול משתמשים"). */
 export default function AuthPage() {
@@ -48,13 +49,14 @@ export default function AuthPage() {
           <form onSubmit={submit} className="space-y-4">
             <Field label="שם משתמש" value={username} onChange={setUsername} dir="ltr" autoComplete="username" autoCapitalize="off" autoCorrect="off" spellCheck={false} />
             <Field label="סיסמה" value={password} onChange={setPassword} type="password" dir="ltr" autoComplete="current-password" />
-            {error && <p className="rounded-xl bg-rose-100 p-3 text-sm font-semibold text-rose-500">{error}</p>}
+            {error && <p className="rounded-xl bg-rose-100 p-3 text-sm font-semibold text-rose-700">{error}</p>}
             <Button type="submit" size="lg" className="w-full" disabled={busy}>
               {busy ? "רגע..." : "נכנסים"}
             </Button>
           </form>
           <p className="mt-5 text-center text-sm text-muted">אין לך חשבון? הגישה ניתנת בהזמנה בלבד. פנו אלינו כדי לקבל שם משתמש.</p>
         </div>
+        <Footer />
       </div>
     </div>
   );

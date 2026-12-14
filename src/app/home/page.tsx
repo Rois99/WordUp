@@ -62,8 +62,8 @@ function Dashboard() {
             <p className="mt-1 text-muted">{goalPct >= 1 ? "אפשר להמשיך לתרגל, כל מילה נוספת היא בונוס." : "האימון של היום מוכן:"}</p>
             <div className="mt-4 flex flex-wrap justify-center gap-2 md:justify-start">
               <Stat n={newToday} label="מילים חדשות" className="bg-brand-50 text-brand-700" />
-              <Stat n={due} label="לחזרה" className="bg-coral-100 text-coral-500" />
-              {checks > 0 && <Stat n={checks} label="בדיקות מהירות" className="bg-mint-100 text-mint-600" />}
+              <Stat n={due} label="לחזרה" className="bg-coral-100 text-coral-700" />
+              {checks > 0 && <Stat n={checks} label="בדיקות מהירות" className="bg-mint-100 text-mint-700" />}
             </div>
           </div>
           <div className="w-full md:w-auto">
@@ -83,7 +83,7 @@ function Dashboard() {
             <>
               <div className="text-4xl font-extrabold">{Math.max(0, plan.daysLeft ?? 0)} <span className="text-lg font-semibold text-muted">ימים</span></div>
               <p className="mt-1 text-sm text-muted">{heDate(app.profile!.examDate)}</p>
-              <p className={`mt-3 rounded-xl px-3 py-2 text-sm font-semibold ${plan.onTrack ? "bg-mint-100 text-mint-600" : "bg-coral-100 text-coral-500"}`}>
+              <p className={`mt-3 rounded-xl px-3 py-2 text-sm font-semibold ${plan.onTrack ? "bg-mint-100 text-mint-700" : "bg-coral-100 text-coral-700"}`}>
                 {plan.phase === "review" ? "שלב החזרות: מחדדים את מה שלמדתם" : plan.phase === "done" ? "כל המילים נלמדו! נשאר רק לחזור" : plan.onTrack ? `בקצב הזה מסיימים עד ${heDate(plan.finishDay)}` : "הקצב צפוף. כדאי להגדיל זמן יומי"}
               </p>
             </>
@@ -115,7 +115,7 @@ function Dashboard() {
 
         {/* Streak */}
         <section className="card p-5">
-          <div className="mb-3 flex items-center gap-2 font-bold"><IconFlame size={20} className="text-coral-500" /> רצף</div>
+          <div className="mb-3 flex items-center gap-2 font-bold"><IconFlame size={20} className="text-coral-700" /> רצף</div>
           <div className="text-4xl font-extrabold">{app.streak} <span className="text-lg font-semibold text-muted">ימים</span></div>
           <div className="mt-4 flex justify-between">
             {week.map((d) => (
@@ -136,14 +136,14 @@ function Dashboard() {
         <h2 className="mb-3 text-lg font-bold">עוד דרכים ללמוד</h2>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           <Mode href="/flashcards/" icon={<IconCards size={26} />} title="כרטיסיות" text="הפכו, היזכרו, דרגו" color="bg-brand-50 text-brand-600" />
-          <Mode href="/quiz/" icon={<IconBrain size={26} />} title="בוחן מהיר" text="10 שאלות מעורבות" color="bg-mint-100 text-mint-600" />
-          <Mode href="/games/" icon={<IconGame size={26} />} title="משחקים" text="התאמות, ספרינט, איות" color="bg-coral-100 text-coral-500" />
-          <Mode href="/words/" icon={<IconList size={26} />} title="כל המילים" text="חיפוש וסינון" color="bg-sun-100 text-sun-500" />
+          <Mode href="/quiz/" icon={<IconBrain size={26} />} title="בוחן מהיר" text="10 שאלות מעורבות" color="bg-mint-100 text-mint-700" />
+          <Mode href="/games/" icon={<IconGame size={26} />} title="משחקים" text="התאמות, ספרינט, איות" color="bg-coral-100 text-coral-700" />
+          <Mode href="/words/" icon={<IconList size={26} />} title="כל המילים" text="חיפוש וסינון" color="bg-sun-100 text-sun-700" />
         </div>
       </section>
 
       <section className="card flex items-start gap-3 p-5">
-        <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-sun-100 text-sun-500"><IconBolt size={20} /></div>
+        <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-sun-100 text-sun-700"><IconBolt size={20} /></div>
         <div>
           <div className="font-bold">טיפ ללמידה</div>
           <p className="text-sm leading-relaxed text-muted">{tip}</p>

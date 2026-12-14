@@ -14,10 +14,10 @@ import { IconSearch, IconStar, IconX } from "@/components/icons";
 const STATE_LABEL: Record<WordState, string> = { new: "חדשה", assumed: "כנראה יודע", learning: "בלמידה", review: "בחזרות", known: "שולט" };
 const STATE_COLOR: Record<WordState, string> = {
   new: "bg-paper text-muted",
-  assumed: "bg-brand-50 text-brand-400",
-  learning: "bg-sun-100 text-sun-500",
+  assumed: "bg-brand-50 text-brand-600",
+  learning: "bg-sun-100 text-sun-700",
   review: "bg-brand-50 text-brand-600",
-  known: "bg-mint-100 text-mint-600",
+  known: "bg-mint-100 text-mint-700",
 };
 
 export default function WordsPage() {
@@ -76,7 +76,7 @@ function WordList() {
           const st = p?.state ?? "new";
           return (
             <button key={w.id} onClick={() => setOpen(w)} className="flex w-full items-center gap-3 px-4 py-3 text-right transition hover:bg-paper">
-              <span className="en w-36 shrink-0 truncate text-left font-bold sm:w-48">{w.en}</span>
+              <span lang="en" className="en w-36 shrink-0 truncate text-left font-bold sm:w-48">{w.en}</span>
               <span className="flex-1 truncate text-sm text-muted">{w.he}</span>
               {p?.starred && <IconStar size={14} filled className="text-sun-400" />}
               <span className="hidden h-1.5 w-16 overflow-hidden rounded-full bg-paper sm:block">
@@ -113,7 +113,7 @@ function WordModal({ word, onClose, onOpen }: { word: Word; onClose: () => void;
           <button onClick={onClose} className="text-muted" aria-label="סגירה"><IconX size={22} /></button>
         </div>
         <div className="mt-4 flex items-center justify-center gap-3">
-          <h2 className="en text-4xl font-extrabold">{word.en}</h2>
+          <h2 lang="en" className="en text-4xl font-extrabold">{word.en}</h2>
           <SpeakButton text={word.en} />
         </div>
         <p className="mt-2 text-center text-xl font-semibold text-brand-700">{word.he}</p>
@@ -124,7 +124,7 @@ function WordModal({ word, onClose, onOpen }: { word: Word; onClose: () => void;
             <div className="flex flex-wrap gap-1.5">
               {word.family.map((id) => {
                 const f = WORD_BY_ID.get(id)!;
-                return <button key={id} onClick={() => onOpen(f)} className="rounded-lg bg-paper px-2.5 py-1 text-sm hover:bg-brand-50"><bdi className="en font-bold">{f.en}</bdi> · {shortHe(f)}</button>;
+                return <button key={id} onClick={() => onOpen(f)} className="rounded-lg bg-paper px-2.5 py-1 text-sm hover:bg-brand-50"><bdi lang="en" className="en font-bold">{f.en}</bdi> · {shortHe(f)}</button>;
               })}
             </div>
           </div>

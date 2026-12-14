@@ -75,9 +75,9 @@ export function Spinner() {
 
 export const LEVEL_LABEL: Record<number, string> = { 1: "בסיסי", 2: "קל", 3: "בינוני", 4: "מתקדם", 5: "קשה" };
 export const LEVEL_COLOR: Record<number, string> = {
-  1: "bg-mint-100 text-mint-600",
+  1: "bg-mint-100 text-mint-700",
   2: "bg-brand-50 text-brand-600",
-  3: "bg-sun-100 text-sun-500",
-  4: "bg-coral-100 text-coral-500",
-  5: "bg-rose-100 text-rose-500",
+  3: "bg-sun-100 text-sun-700",
+  4: "bg-coral-100 text-coral-700",
+  5: "bg-rose-100 text-rose-700",
 };

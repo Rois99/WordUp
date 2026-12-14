@@ -83,7 +83,7 @@ function Flashcards() {
         </div>
         <div>
           <h2 className="mb-2 font-bold">לפי אות</h2>
-          <div className="en flex flex-wrap gap-1.5">
+          <div lang="en" className="en flex flex-wrap gap-1.5">
             {"abcdefghijklmnopqrstuvwyz".split("").map((c) => (
               <button key={c} onClick={() => start(`letter-${c}`)} className="h-9 w-9 rounded-lg bg-white font-bold uppercase shadow-sm hover:bg-brand-50">{c}</button>
             ))}
