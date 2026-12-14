@@ -48,6 +48,13 @@ export default function Onboarding() {
     setStep("result");
   }
 
+  /** "Start from zero": no estimates, nothing marked as known, straight to the home page. */
+  async function skipPlacement() {
+    const zero = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+    await app.updateProfile({ examType, examDate: noDate || !examDate ? null : examDate, dailyMinutes: minutes, levelEstimates: zero, placementDone: true, onboarded: true });
+    router.replace("/home/");
+  }
+
   return (
     <div className="min-h-dvh px-4 py-6">
       <div className="mx-auto max-w-xl">
@@ -107,7 +114,7 @@ export default function Onboarding() {
             </p>
             <p className="mt-3 text-sm font-semibold text-brand-600">לא יודעים? פשוט לוחצים &quot;לא יודע/ת&quot;. אל תנחשו, ככה התוצאה תהיה מדויקת.</p>
             <Button size="lg" className="mt-7 w-full" onClick={() => setStep("placement")}>יאללה, מתחילים</Button>
-            <button className="mt-3 text-sm text-muted underline" onClick={() => finishPlacement(startPlacement())}>
+            <button className="mt-3 text-sm text-muted underline" onClick={skipPlacement}>
               דלג. אני מתחיל/ה מאפס
             </button>
           </div>
