@@ -21,8 +21,7 @@ interface AppApi extends AppState {
   today: DayActivity;
   streak: number;
   goalXp: number;
-  signUp(email: string, password: string, displayName: string): Promise<void>;
-  signIn(email: string, password: string): Promise<void>;
+  signIn(username: string, password: string): Promise<void>;
   signOut(): Promise<void>;
   updateProfile(patch: Partial<Profile>): Promise<void>;
   /** Grade a word (updates SRS + daily activity). */
@@ -146,34 +145,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
     today,
     streak,
     goalXp,
-    async signUp(email, password, displayName) {
-      const user = await repo.signUp(email, password, displayName);
-      const profile: Profile = {
-        id: user.id,
-        email: user.email,
-        displayName,
-        examType: "psychometric",
-        examDate: null,
-        dailyMinutes: 20,
-        onboarded: false,
-        placementDone: false,
-        levelEstimates: {},
-        createdAt: new Date().toISOString(),
-        soundOn: true,
-      };
-      await repo.saveProfile(profile);
-      const next = { ready: true, user, profile, progress: new Map<number, WordProgress>(), activity: [] };
-      stateRef.current = next;
-      setState(next);
-    },
-    async signIn(email, password) {
-      const user = await repo.signIn(email, password);
+    async signIn(username, password) {
+      const user = await repo.signIn(username, password);
       if (!(await repo.loadProfile(user.id))) {
-        // e.g. a built-in test account logging in for the first time on this device
+        // First login of this account (on this device, in local mode)
         await repo.saveProfile({
           id: user.id,
           email: user.email,
-          displayName: user.email.split("@")[0],
+          displayName: user.displayName || user.email.split("@")[0],
           examType: "psychometric",
           examDate: null,
           dailyMinutes: 20,

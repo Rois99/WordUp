@@ -24,14 +24,39 @@ npm run dev        # http://localhost:3000
 npm run build      # בונה אתר סטטי לתיקייה out/
 ```
 
-בלי משתני סביבה האפליקציה עובדת **במצב מקומי**: ההרשמה וההתקדמות נשמרות ב-localStorage של הדפדפן.
+בלי משתני סביבה האפליקציה עובדת **במצב מקומי**: המשתמשים מוגדרים בקובץ `src/config/accounts.json` וההתקדמות נשמרת ב-localStorage של הדפדפן (כלומר לא עוברת בין דפדפנים/מכשירים).
+
+## ניהול משתמשים
+
+אין באתר הרשמה עצמית. רק מי שפתחת לו משתמש יכול להיכנס.
+
+**במצב מקומי (לפני Supabase):**
+
+```bash
+npm run add-user -- dana 'Secret123' "דנה כהן"   # הוספה או החלפת סיסמה
+npm run remove-user -- dana                      # הסרה
+npm run list-users                               # רשימה
+git commit -am "users" && git push                # Vercel מעלה גרסה חדשה תוך דקה
+```
+
+בקובץ נשמר רק hash של הסיסמה, לא הסיסמה עצמה.
+
+**עם Supabase:**
+
+1. ב-Supabase: Authentication → Sign In / Providers → לכבות **Allow new users to sign up** (כך שאף אחד לא יוכל להירשם בעצמו).
+2. כדי לפתוח משתמש: Authentication → Users → **Add user → Create new user**.
+   - Email: `<שם-משתמש>@wordup.local` (למשל `dana@wordup.local`). המשתמש נכנס לאתר עם `dana` בלבד.
+   - סיסמה לבחירתך, ולסמן **Auto Confirm User**.
+3. כדי לחסום משתמש: באותו מסך → Delete user (או Ban).
+
+אפשר לשנות את הסיומת `wordup.local` עם המשתנה `NEXT_PUBLIC_LOGIN_EMAIL_DOMAIN`.
 
 ## חיבור Supabase
 
 1. פותחים פרויקט ב-[Supabase](https://supabase.com).
 2. מריצים את המיגרציה `supabase/migrations/0001_init.sql` (ב-SQL Editor, או `supabase db push`). היא יוצרת את הטבלאות `profiles`, `word_progress`, `daily_activity`, טריגר שיוצר פרופיל בהרשמה, ו-RLS כך שכל משתמש רואה רק את הנתונים שלו.
 3. מעתיקים את `.env.example` ל-`.env.local` וממלאים את `NEXT_PUBLIC_SUPABASE_URL` ו-`NEXT_PUBLIC_SUPABASE_ANON_KEY` (Project Settings → API).
-4. אם רוצים הרשמה בלי אימות מייל: Authentication → Providers → Email → לכבות "Confirm email". אחרת המשתמש יקבל מייל אימות לפני הכניסה הראשונה.
+4. פותחים משתמשים כמו שמוסבר ב"ניהול משתמשים" למעלה.
 
 זהו. `src/lib/repo/index.ts` בוחר אוטומטית ב-Supabase כשהמשתנים קיימים.
 

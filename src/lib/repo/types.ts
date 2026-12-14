@@ -2,7 +2,9 @@ import type { DayActivity, Profile, WordProgress } from "../types";
 
 export interface AuthUser {
   id: string;
+  /** Username (local mode) or email (Supabase). */
   email: string;
+  displayName?: string;
 }
 
 /**
@@ -12,8 +14,8 @@ export interface AuthUser {
 export interface Repo {
   readonly kind: "local" | "supabase";
   currentUser(): Promise<AuthUser | null>;
-  signUp(email: string, password: string, displayName: string): Promise<AuthUser>;
-  signIn(email: string, password: string): Promise<AuthUser>;
+  /** There is no self-signup: accounts are created by the admin (see README). */
+  signIn(username: string, password: string): Promise<AuthUser>;
   signOut(): Promise<void>;
 
   loadProfile(userId: string): Promise<Profile | null>;

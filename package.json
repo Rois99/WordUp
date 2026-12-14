@@ -10,7 +10,10 @@
     "predev": "node scripts/build-words.mjs",
     "start": "npx serve out",
     "lint": "eslint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "add-user": "node scripts/add-user.mjs add",
+    "remove-user": "node scripts/add-user.mjs remove",
+    "list-users": "node scripts/add-user.mjs list"
   },
   "dependencies": {
     "@fontsource-variable/rubik": "^5.3.1",

@@ -1,19 +1,8 @@
-/**
- * Local (browser) implementation of the Repo, used until Supabase credentials
- * are configured. Data lives in localStorage, so it also works offline.
- */
 import type { DayActivity, Profile, WordProgress } from "../types";
 import { AuthError, type AuthUser, type Repo } from "./types";
-
-interface StoredUser {
-  id: string;
-  email: string;
-  salt: string;
-  hash: string;
-}
+import accounts from "@/config/accounts.json";
 
 const K = {
-  users: "wordup:users",
   session: "wordup:session",
   profile: (id: string) => `wordup:${id}:profile`,
   progress: (id: string) => `wordup:${id}:progress`,
@@ -38,43 +27,36 @@ async function sha256(text: string): Promise<string> {
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
-function uuid() {
-  return crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+interface Account {
+  username: string;
+  name: string;
+  salt: string;
+  hash: string;
 }
 
-/** Built-in test accounts for local mode (username -> password). */
-const DEMO_ACCOUNTS: Record<string, string> = { shmulik: "1" };
-
+/**
+ * Local implementation of the Repo, used until Supabase credentials are
+ * configured. Accounts come from src/config/accounts.json (managed with
+ * `npm run add-user`); progress lives in the browser's localStorage.
+ */
 export class LocalRepo implements Repo {
   readonly kind = "local" as const;
 
   async currentUser(): Promise<AuthUser | null> {
-    return read<AuthUser | null>(K.session, null);
-  }
-
-  async signUp(email: string, password: string): Promise<AuthUser> {
-    const users = read<Record<string, StoredUser>>(K.users, {});
-    const key = email.trim().toLowerCase();
-    if (users[key]) throw new AuthError("כבר קיים חשבון עם האימייל הזה");
-    const salt = uuid();
-    const user: StoredUser = { id: uuid(), email: key, salt, hash: await sha256(salt + password) };
-    users[key] = user;
-    write(K.users, users);
-    const au = { id: user.id, email: key };
-    write(K.session, au);
-    return au;
-  }
-
-  async signIn(email: string, password: string): Promise<AuthUser> {
-    const users = read<Record<string, StoredUser>>(K.users, {});
-    const key = email.trim().toLowerCase();
-    if (!users[key] && DEMO_ACCOUNTS[key] !== undefined && DEMO_ACCOUNTS[key] === password) {
-      const au = await this.signUp(key, password);
-      return au;
+    const u = read<AuthUser | null>(K.session, null);
+    // Log out sessions of accounts that were removed.
+    if (u && !(accounts as Account[]).some((a) => `local-${a.username}` === u.id)) {
+      localStorage.removeItem(K.session);
+      return null;
     }
-    const u = users[key];
-    if (!u || (await sha256(u.salt + password)) !== u.hash) throw new AuthError("אימייל או סיסמה שגויים");
-    const au = { id: u.id, email: u.email };
+    return u;
+  }
+
+  async signIn(username: string, password: string): Promise<AuthUser> {
+    const key = username.trim().toLowerCase();
+    const acc = (accounts as Account[]).find((a) => a.username === key);
+    if (!acc || (await sha256(acc.salt + password)) !== acc.hash) throw new AuthError("שם משתמש או סיסמה שגויים");
+    const au: AuthUser = { id: `local-${acc.username}`, email: acc.username, displayName: acc.name };
     write(K.session, au);
     return au;
   }

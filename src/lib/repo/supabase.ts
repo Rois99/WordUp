@@ -54,6 +54,8 @@ const fromRow = (r: ProgressRow): WordProgress => ({
   starred: r.starred,
 });
 
+export const LOGIN_EMAIL_DOMAIN = process.env.NEXT_PUBLIC_LOGIN_EMAIL_DOMAIN || "wordup.local";
+
 export class SupabaseRepo implements Repo {
   readonly kind = "supabase" as const;
   private db: SupabaseClient;
@@ -68,17 +70,13 @@ export class SupabaseRepo implements Repo {
     return u ? { id: u.id, email: u.email ?? "" } : null;
   }
 
-  async signUp(email: string, password: string, displayName: string): Promise<AuthUser> {
-    const { data, error } = await this.db.auth.signUp({ email, password, options: { data: { display_name: displayName } } });
-    if (error || !data.user) throw new AuthError(translate(error?.message));
-    if (!data.session) throw new AuthError("נשלח אליך מייל לאימות החשבון. אחרי האימות אפשר להתחבר.");
-    return { id: data.user.id, email: data.user.email ?? email };
-  }
-
-  async signIn(email: string, password: string): Promise<AuthUser> {
+  async signIn(username: string, password: string): Promise<AuthUser> {
+    // Users are created by the admin in the Supabase dashboard as <username>@<LOGIN_EMAIL_DOMAIN>.
+    const email = username.includes("@") ? username.trim() : `${username.trim().toLowerCase()}@${LOGIN_EMAIL_DOMAIN}`;
     const { data, error } = await this.db.auth.signInWithPassword({ email, password });
     if (error || !data.user) throw new AuthError(translate(error?.message));
-    return { id: data.user.id, email: data.user.email ?? email };
+    const meta = data.user.user_metadata as { display_name?: string } | undefined;
+    return { id: data.user.id, email: data.user.email ?? email, displayName: meta?.display_name || username.split("@")[0] };
   }
 
   async signOut() {
@@ -180,8 +178,6 @@ function mapProfile(r: any): Profile {
 
 function translate(msg?: string): string {
   if (!msg) return "משהו השתבש, נסו שוב";
-  if (/invalid login/i.test(msg)) return "אימייל או סיסמה שגויים";
-  if (/already registered/i.test(msg)) return "כבר קיים חשבון עם האימייל הזה";
-  if (/password/i.test(msg)) return "הסיסמה צריכה להכיל לפחות 6 תווים";
+  if (/invalid login/i.test(msg)) return "שם משתמש או סיסמה שגויים";
   return msg;
 }

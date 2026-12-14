@@ -31,7 +31,7 @@ export default function Landing() {
           <IconLogo size={38} />
           <span className="text-xl font-extrabold">WordUp</span>
         </div>
-        <LinkButton href="/auth/?mode=login" variant="secondary" size="sm">
+        <LinkButton href="/auth/" variant="secondary" size="sm">
           התחברות
         </LinkButton>
       </header>
@@ -51,12 +51,10 @@ export default function Landing() {
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <LinkButton href="/auth/" size="lg">
-              מתחילים בחינם
-            </LinkButton>
-            <LinkButton href="/auth/?mode=login" size="lg" variant="secondary">
-              כבר יש לי חשבון
+              כניסה למערכת
             </LinkButton>
           </div>
+          <p className="mt-3 text-sm text-muted">הגישה בהזמנה בלבד.</p>
         </div>
 
         <div className="relative mx-auto w-full max-w-sm">
