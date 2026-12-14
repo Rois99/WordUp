@@ -5,8 +5,12 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
-    "lint": "eslint"
+    "build:words": "node scripts/build-words.mjs",
+    "prebuild": "node scripts/build-words.mjs",
+    "predev": "node scripts/build-words.mjs",
+    "start": "npx serve out",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@fontsource-variable/rubik": "^5.3.1",

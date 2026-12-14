@@ -1,26 +1,80 @@
 @import "tailwindcss";
+@import "@fontsource-variable/rubik";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --font-sans: "Rubik Variable", system-ui, sans-serif;
+  --color-ink: #1d1838;
+  --color-muted: #6e6a86;
+  --color-line: #e8e5f3;
+  --color-paper: #f6f4fd;
+  --color-brand-50: #f0edff;
+  --color-brand-100: #e2dcff;
+  --color-brand-200: #c7bcff;
+  --color-brand-400: #8b78ff;
+  --color-brand-500: #6c55f5;
+  --color-brand-600: #5a40e6;
+  --color-brand-700: #4730bf;
+  --color-coral-100: #ffe3dd;
+  --color-coral-400: #ff8a73;
+  --color-coral-500: #ff6b4e;
+  --color-mint-100: #d5f7ea;
+  --color-mint-500: #14b886;
+  --color-mint-600: #0e9a6f;
+  --color-sun-100: #fff3cc;
+  --color-sun-400: #ffc533;
+  --color-sun-500: #f5a800;
+  --color-rose-100: #ffe1e6;
+  --color-rose-500: #ef4661;
+  --radius-xl2: 1.25rem;
+  --animate-pop: pop 0.35s cubic-bezier(0.2, 1.6, 0.4, 1);
+  --animate-shake: shake 0.4s ease;
+  --animate-rise: rise 0.35s ease-out;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+@keyframes pop {
+  0% { transform: scale(0.85); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  40% { transform: translateX(8px); }
+  60% { transform: translateX(-5px); }
+  80% { transform: translateX(5px); }
+}
+@keyframes rise {
+  from { transform: translateY(10px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html, body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  -webkit-tap-highlight-color: transparent;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* English text inside RTL layout */
+.en {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-feature-settings: "ss01";
 }
+
+.card {
+  background: white;
+  border-radius: 1.25rem;
+  box-shadow: 0 1px 0 rgba(29, 24, 56, 0.04), 0 8px 24px -12px rgba(71, 48, 191, 0.18);
+}
+
+.flip { perspective: 1200px; }
+.flip-inner {
+  transition: transform 0.5s cubic-bezier(0.3, 0.9, 0.3, 1);
+  transform-style: preserve-3d;
+}
+.flip-inner.flipped { transform: rotateY(180deg); }
+.flip-face { backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.flip-back { transform: rotateY(180deg); }
+
+.safe-bottom { padding-bottom: env(safe-area-inset-bottom); }
+
+::selection { background: var(--color-brand-200); }
