@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { AppShell } from "@/components/AppShell";
 import { useApp } from "@/lib/store";
 import { bestStreak, counts } from "@/lib/plan";
@@ -29,9 +30,9 @@ function Stats() {
   const totalXp = app.activity.reduce((s, a) => s + a.xp, 0);
 
   // Reviews forecast for the next 7 days
-  const now = Date.now();
+  const [nowTs] = useState(() => Date.now());
   const forecast = Array.from({ length: 7 }, (_, i) => {
-    const end = new Date();
+    const end = new Date(nowTs);
     end.setHours(23, 59, 59, 999);
     const until = end.getTime() + i * TIME.DAY;
     const from = i === 0 ? 0 : until - TIME.DAY;

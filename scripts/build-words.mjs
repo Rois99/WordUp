@@ -19,23 +19,33 @@ for (const f of fs.readdirSync(dir).filter((f) => f.endsWith(".tsv")).sort()) {
   }
 }
 
-// Word families: words sharing a stem (e.g. accumulate / accumulation / accumulative).
-const stem = (w) => {
-  const s = w.toLowerCase().split(/[ /(]/)[0];
-  return s.length <= 5 ? s : s.slice(0, Math.max(5, Math.ceil(s.length * 0.6)));
+// Word families: words sharing a long common prefix (accumulate / accumulation / accumulative).
+const head = (w) => w.toLowerCase().split(/[ /(]/)[0];
+const commonPrefix = (a, b) => {
+  let i = 0;
+  while (i < a.length && i < b.length && a[i] === b[i]) i++;
+  return i;
 };
-const byStem = new Map();
-for (const w of base) {
-  const k = stem(w.en);
-  if (!byStem.has(k)) byStem.set(k, []);
-  byStem.get(k).push(w.id);
+// Pairs that look related but are not.
+const NOT_FAMILY = new Set(["complain|complaisance", "completely|complex", "detail|detain", "deter|determine", "deter|determination", "deter|deteriorate", "deter|deterioration", "forge|forget", "seek|seen", "car|care"]);
+const families = new Map(base.map((w) => [w.id, []]));
+for (let i = 0; i < base.length; i++) {
+  for (let j = i + 1; j < base.length; j++) {
+    const a = head(base[i].en), b = head(base[j].en);
+    if (a.slice(0, 4) !== b.slice(0, 4)) continue;
+    const shorter = Math.min(a.length, b.length);
+    if (commonPrefix(a, b) >= Math.max(5, shorter - 1) && !NOT_FAMILY.has([a, b].sort().join("|"))) {
+      families.get(base[i].id).push(base[j].id);
+      families.get(base[j].id).push(base[i].id);
+    }
+  }
 }
 
 const missing = [];
 const out = base.map((w) => {
   const a = assoc.get(w.en.toLowerCase());
   if (!a) missing.push(w.en);
-  const fam = (byStem.get(stem(w.en)) || []).filter((id) => id !== w.id);
+  const fam = families.get(w.id);
   return { ...w, mnemonic: a ?? "", family: fam };
 });
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { DayActivity, Profile, Rating, WordProgress } from "./types";
 import { getRepo, type AuthUser } from "./repo";
 import { buildPlan, currentStreak, type StudyPlan } from "./plan";
@@ -51,8 +51,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const repo = useMemo(() => getRepo(), []);
   const [state, setState] = useState<AppState>({ ready: false, user: null, profile: null, progress: new Map(), activity: [] });
   const dirty = useRef<Set<number>>(new Set());
+  // Mirror of `state` for event handlers; setters below update it synchronously too.
   const stateRef = useRef(state);
-  stateRef.current = state;
+  useLayoutEffect(() => {
+    stateRef.current = state;
+  }, [state]);
 
   const loadUser = useCallback(
     async (user: AuthUser | null) => {
@@ -65,7 +68,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
         repo.loadProgress(user.id),
         repo.loadActivity(user.id),
       ]);
-      setState({ ready: true, user, profile, progress: new Map(prog.map((p) => [p.wordId, p])), activity });
+      const next = { ready: true, user, profile, progress: new Map(prog.map((p) => [p.wordId, p])), activity };
+      stateRef.current = next;
+      setState(next);
     },
     [repo],
   );
@@ -157,7 +162,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
         soundOn: true,
       };
       await repo.saveProfile(profile);
-      setState({ ready: true, user, profile, progress: new Map(), activity: [] });
+      const next = { ready: true, user, profile, progress: new Map<number, WordProgress>(), activity: [] };
+      stateRef.current = next;
+      setState(next);
     },
     async signIn(email, password) {
       const user = await repo.signIn(email, password);

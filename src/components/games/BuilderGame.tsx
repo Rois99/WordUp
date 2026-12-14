@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
+import type { Word } from "@/lib/types";
 import { useApp } from "@/lib/store";
 import { pickPractice } from "@/lib/pools";
 import { shuffle } from "@/lib/words";
@@ -9,21 +10,16 @@ import { Button } from "../ui";
 
 /** Build the English word from scrambled letters (spelling + recall). */
 export function BuilderGame({ onExit }: { onExit: () => void }) {
-  const app = useApp();
-  const fx = useFx();
   const [round, setRound] = useState(0);
-  const words = useMemo(() => pickPractice(app.progress, 40).filter((w) => /^[a-z]+$/i.test(w.en) && w.en.length <= 11).slice(0, 8), [round]); // eslint-disable-line react-hooks/exhaustive-deps
-  const [i, setI] = useState(0);
-  const word = words[i];
-  const letters = useMemo(() => (word ? shuffle(word.en.toLowerCase().split("").map((c, k) => ({ c, k }))) : []), [word]);
-  const [picked, setPicked] = useState<number[]>([]);
-  const [status, setStatus] = useState<"play" | "ok" | "bad">("play");
-  const [score, setScore] = useState(0);
+  return <BuilderRound key={round} onExit={onExit} onAgain={() => setRound((r) => r + 1)} />;
+}
 
-  useEffect(() => {
-    setPicked([]);
-    setStatus("play");
-  }, [i, round]);
+function BuilderRound({ onExit, onAgain }: { onExit: () => void; onAgain: () => void }) {
+  const app = useApp();
+  const [words] = useState(() => pickPractice(app.progress, 40).filter((w) => /^[a-z]+$/i.test(w.en) && w.en.length <= 11).slice(0, 8));
+  const [i, setI] = useState(0);
+  const [score, setScore] = useState(0);
+  const word = words[i];
 
   if (!word) {
     return (
@@ -31,12 +27,30 @@ export function BuilderGame({ onExit }: { onExit: () => void }) {
         <div className="text-5xl">🧩</div>
         <h2 className="mt-2 text-2xl font-extrabold">{score}/{words.length} מילים נבנו נכון</h2>
         <div className="mt-6 flex flex-col gap-2">
-          <Button onClick={() => { setRound((r) => r + 1); setI(0); setScore(0); }}>עוד סיבוב</Button>
+          <Button onClick={onAgain}>עוד סיבוב</Button>
           <Button variant="secondary" onClick={onExit}>חזרה למשחקים</Button>
         </div>
       </div>
     );
   }
+
+  return (
+    <div className="mx-auto max-w-lg">
+      <div className="mb-4 flex items-center justify-between">
+        <Button variant="ghost" size="sm" onClick={onExit}>← משחקים</Button>
+        <span className="text-sm font-bold text-muted">{i + 1}/{words.length}</span>
+      </div>
+      <BuilderWord key={word.id} word={word} onCorrect={() => setScore((x) => x + 1)} onNext={() => setI(i + 1)} />
+    </div>
+  );
+}
+
+function BuilderWord({ word, onCorrect, onNext }: { word: Word; onCorrect: () => void; onNext: () => void }) {
+  const app = useApp();
+  const fx = useFx();
+  const [letters] = useState(() => shuffle(word.en.toLowerCase().split("").map((c, k) => ({ c, k }))));
+  const [picked, setPicked] = useState<number[]>([]);
+  const [status, setStatus] = useState<"play" | "ok" | "bad">("play");
 
   const built = picked.map((k) => letters.find((l) => l.k === k)!.c).join("");
   const pick = (k: number) => {
@@ -49,7 +63,7 @@ export function BuilderGame({ onExit }: { onExit: () => void }) {
         setStatus("ok");
         fx.correct();
         fx.say(word.en);
-        setScore((x) => x + 1);
+        onCorrect();
         app.addXp(8);
       } else {
         setStatus("bad");
@@ -59,11 +73,6 @@ export function BuilderGame({ onExit }: { onExit: () => void }) {
   };
 
   return (
-    <div className="mx-auto max-w-lg">
-      <div className="mb-4 flex items-center justify-between">
-        <Button variant="ghost" size="sm" onClick={onExit}>← משחקים</Button>
-        <span className="text-sm font-bold text-muted">{i + 1}/{words.length}</span>
-      </div>
       <div className="card p-6 text-center">
         <div className="text-sm font-semibold text-muted">בנו את המילה באנגלית</div>
         <h2 className="my-3 text-2xl font-bold">{word.he}</h2>
@@ -90,11 +99,10 @@ export function BuilderGame({ onExit }: { onExit: () => void }) {
             <Mnemonic word={word} compact />
             <div className="flex gap-2">
               {status === "bad" && <Button variant="secondary" onClick={() => { setPicked([]); setStatus("play"); }}>נסו שוב</Button>}
-              <Button className="flex-1" onClick={() => setI(i + 1)}>הבא</Button>
+              <Button className="flex-1" onClick={onNext}>הבא</Button>
             </div>
           </div>
         )}
       </div>
-    </div>
   );
 }

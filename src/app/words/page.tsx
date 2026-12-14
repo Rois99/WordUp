@@ -101,6 +101,7 @@ function WordModal({ word, onClose, onOpen }: { word: Word; onClose: () => void;
   const app = useApp();
   const p = app.progress.get(word.id);
   const st = p?.state ?? "new";
+  const [now] = useState(() => Date.now());
   return (
     <div className="fixed inset-0 z-50 grid place-items-end bg-ink/40 p-0 backdrop-blur-sm sm:place-items-center sm:p-4" onClick={onClose}>
       <div className="card animate-rise max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-b-none p-6 sm:rounded-b-[1.25rem]" onClick={(e) => e.stopPropagation()}>
@@ -130,7 +131,7 @@ function WordModal({ word, onClose, onOpen }: { word: Word; onClose: () => void;
         )}
         {p && p.reps > 0 && (
           <p className="mt-4 text-center text-xs text-muted">
-            תרגלתם {p.reps} פעמים · {p.lapses} שכחות{p.due > Date.now() && st !== "assumed" ? ` · חזרה הבאה ${new Date(p.due).toLocaleDateString("he-IL")}` : ""}
+            תרגלתם {p.reps} פעמים · {p.lapses} שכחות{p.due > now && st !== "assumed" ? ` · חזרה הבאה ${new Date(p.due).toLocaleDateString("he-IL")}` : ""}
           </p>
         )}
         <div className="mt-5 grid grid-cols-2 gap-2">

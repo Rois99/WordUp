@@ -1,36 +1,69 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# WordUp
 
-## Getting Started
+אפליקציית ווב (RTL, עברית) לשינון 1,692 מילים באנגלית לפסיכומטרי ולאמירנט.
 
-First, run the development server:
+## מה יש בפנים
+
+- **אסוציאציה לכל מילה**: משפט בעברית שנשמע כמו המילה ומחובר לפירוש (ובאנגלית כשיש משהו טוב). המשתמש יכול לכתוב אסוציאציה משלו לכל מילה (אפקט ה"יצירה": מה שממציאים בעצמנו נזכר טוב יותר).
+- **מבחן מיקום אדפטיבי**: 30 שאלות רב-ברירה שמתאימות את הרמה תוך כדי, ומעריכות כמה מילים המשתמש כבר יודע בכל אחת מ-5 רמות הקושי.
+- **חזרה מרווחת (SRS)**: אלגוריתם בסגנון SM-2 עם שלבי למידה. כל מילה חוזרת רגע לפני שהיא נשכחת.
+- **תוכנית אישית עד המבחן**: לפי תאריך המבחן והזמן היומי מחושב יעד יומי (מילים חדשות + חזרות), עם ימי חזרה בלבד לפני המבחן, רצף ימים (streak) ונקודות.
+- **אימון יומי מעורב**: היכרות עם מילה, זיהוי (רב-ברירה), שליפה (עברית ← אנגלית), הקלדה ואיות, כרטיסיות עם דירוג עצמי, ובדיקות מהירות למילים "שכנראה ידועות". טעות מחזירה את המילה מאוחר יותר באותו סבב.
+- **כרטיסיות**: לפי חפיסות (לחזרה היום, המילים שלי, קשות, מסומנות, רמה, אות).
+- **בוחן מהיר** של 10 שאלות, ו**3 משחקים**: התאמות נגד השעון, ספרינט 60 שניות (נכון/לא נכון), בונים מילה מאותיות.
+- **משפחות מילים** (accumulate / accumulation / accumulative) מוצגות יחד ונלמדות יחד.
+- **הגייה** בכל מילה (Web Speech API).
+- **רשימת מילים** עם חיפוש, סינון, סימון בכוכב, ו"אני כבר יודע".
+- **דף התקדמות**: נקודות ב-14 ימים, תחזית חזרות לשבוע, התקדמות לפי רמה.
+
+## הרצה מקומית
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
+npm run build      # בונה אתר סטטי לתיקייה out/
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+בלי משתני סביבה האפליקציה עובדת **במצב מקומי**: ההרשמה וההתקדמות נשמרות ב-localStorage של הדפדפן.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## חיבור Supabase
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. פותחים פרויקט ב-[Supabase](https://supabase.com).
+2. מריצים את המיגרציה `supabase/migrations/0001_init.sql` (ב-SQL Editor, או `supabase db push`). היא יוצרת את הטבלאות `profiles`, `word_progress`, `daily_activity`, טריגר שיוצר פרופיל בהרשמה, ו-RLS כך שכל משתמש רואה רק את הנתונים שלו.
+3. מעתיקים את `.env.example` ל-`.env.local` וממלאים את `NEXT_PUBLIC_SUPABASE_URL` ו-`NEXT_PUBLIC_SUPABASE_ANON_KEY` (Project Settings → API).
+4. אם רוצים הרשמה בלי אימות מייל: Authentication → Providers → Email → לכבות "Confirm email". אחרת המשתמש יקבל מייל אימות לפני הכניסה הראשונה.
 
-## Learn More
+זהו. `src/lib/repo/index.ts` בוחר אוטומטית ב-Supabase כשהמשתנים קיימים.
 
-To learn more about Next.js, take a look at the following resources:
+## מבנה הקוד
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+data/words-base.json         המילים שחולצו מה-PDF (+ רמת קושי לפי שכיחות באנגלית)
+data/associations/*.tsv      האסוציאציות, שורה לכל מילה: word<TAB>text  (**מודגש** נתמך)
+scripts/build-words.mjs      מאחד את השניים ומחשב משפחות מילים → src/data/words.json
+src/lib/srs.ts               מנוע החזרה המרווחת
+src/lib/placement.ts         מבחן המיקום האדפטיבי
+src/lib/plan.ts              תוכנית הלימוד לפי תאריך המבחן, רצף ימים
+src/lib/session.ts           הרכבת האימון היומי
+src/lib/repo/                שכבת נתונים: local.ts (דפדפן) / supabase.ts
+src/lib/store.tsx            מצב האפליקציה (React context)
+src/components/exercises.tsx תרגילים: היכרות, רב-ברירה, הקלדה, כרטיסייה, אסוציאציה
+src/components/games/        המשחקים
+src/app/                     המסכים
+supabase/migrations/         סכמת מסד הנתונים
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+לעריכת אסוציאציה: משנים את השורה בקובץ ה-tsv ומריצים `npm run build:words` (רץ אוטומטית גם לפני `dev` ו-`build`).
 
-## Deploy on Vercel
+## הפיכה לאפליקציה
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+הבנייה היא static export (`out/`), בלי שרת, ולכן אפשר לעטוף אותה ב-[Capacitor](https://capacitorjs.com):
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npm i @capacitor/core @capacitor/cli @capacitor/ios @capacitor/android
+npx cap init WordUp com.wordup.app --web-dir out
+npm run build && npx cap add ios && npx cap add android
+npx cap sync
+```
+
+כל הלוגיקה (SRS, תוכנית, מבחן מיקום) נמצאת ב-`src/lib` כ-TypeScript טהור בלי תלות ב-Next, כך שאפשר להשתמש בה גם ב-React Native אם יוחלט לעבור.

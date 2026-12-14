@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useApp } from "@/lib/store";
 import { pickPractice } from "@/lib/pools";
 import { shortHe, shuffle } from "@/lib/words";
@@ -12,27 +12,24 @@ type Tile = { key: string; wordId: number; text: string; lang: "en" | "he" };
 
 /** Match English words with their meanings as fast as possible. */
 export function MatchGame({ onExit }: { onExit: () => void }) {
+  const [round, setRound] = useState(0);
+  return <MatchRound key={round} onExit={onExit} onAgain={() => setRound((r) => r + 1)} />;
+}
+
+function MatchRound({ onExit, onAgain }: { onExit: () => void; onAgain: () => void }) {
   const app = useApp();
   const fx = useFx();
-  const [round, setRound] = useState(0);
-  const words = useMemo<Word[]>(() => pickPractice(app.progress, 6), [round]); // eslint-disable-line react-hooks/exhaustive-deps
-  const tiles = useMemo<Tile[]>(
-    () => shuffle(words.flatMap((w) => [{ key: `e${w.id}`, wordId: w.id, text: w.en, lang: "en" as const }, { key: `h${w.id}`, wordId: w.id, text: shortHe(w), lang: "he" as const }])),
-    [words],
+  const [words] = useState<Word[]>(() => pickPractice(app.progress, 6));
+  const [tiles] = useState<Tile[]>(() =>
+    shuffle(words.flatMap((w) => [{ key: `e${w.id}`, wordId: w.id, text: w.en, lang: "en" as const }, { key: `h${w.id}`, wordId: w.id, text: shortHe(w), lang: "he" as const }])),
   );
   const [sel, setSel] = useState<Tile | null>(null);
   const [matched, setMatched] = useState<Set<number>>(new Set());
   const [bad, setBad] = useState<string[]>([]);
   const [misses, setMisses] = useState(0);
-  const [start, setStart] = useState(Date.now());
-  const [now, setNow] = useState(Date.now());
+  const [start] = useState(() => Date.now());
+  const [now, setNow] = useState(() => Date.now());
 
-  useEffect(() => {
-    setMatched(new Set());
-    setMisses(0);
-    setSel(null);
-    setStart(Date.now());
-  }, [round]);
   const finished = matched.size === words.length;
   useEffect(() => {
     if (finished) return;
@@ -65,7 +62,7 @@ export function MatchGame({ onExit }: { onExit: () => void }) {
     setSel(null);
   };
 
-  const secs = ((finished ? now : now) - start) / 1000;
+  const secs = Math.max(0, now - start) / 1000;
 
   return (
     <div className="mx-auto max-w-2xl">
@@ -98,7 +95,7 @@ export function MatchGame({ onExit }: { onExit: () => void }) {
         <div className="card animate-pop mt-6 p-6 text-center">
           <div className="text-4xl">⚡</div>
           <h3 className="text-xl font-extrabold">{secs.toFixed(1)} שניות, {misses} טעויות</h3>
-          <Button className="mt-4" onClick={() => setRound((r) => r + 1)}>עוד סיבוב</Button>
+          <Button className="mt-4" onClick={onAgain}>עוד סיבוב</Button>
         </div>
       )}
     </div>

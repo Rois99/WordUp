@@ -22,7 +22,7 @@ export function SprintGame({ onExit }: { onExit: () => void }) {
   const [left, setLeft] = useState(DURATION);
   const [flash, setFlash] = useState<"ok" | "bad" | null>(null);
   const [mistakes, setMistakes] = useState<Word[]>([]);
-  const best = useRef(0);
+  const [best, setBest] = useState(0);
 
   const nextCard = useCallback(() => {
     if (!pool.current.length) pool.current = shuffle(wordPool(app.progress, "learned"));
@@ -42,19 +42,26 @@ export function SprintGame({ onExit }: { onExit: () => void }) {
     setPhase("play");
   };
 
+  const scoreRef = useRef(0);
+  useEffect(() => {
+    scoreRef.current = score;
+  }, [score]);
   useEffect(() => {
     if (phase !== "play") return;
-    const t = setInterval(() => setLeft((l) => l - 1), 1000);
+    const startedAt = Date.now();
+    const t = setInterval(() => {
+      const l = DURATION - Math.floor((Date.now() - startedAt) / 1000);
+      setLeft(l);
+      if (l <= 0) {
+        clearInterval(t);
+        setPhase("over");
+        fx.win();
+        app.addXp(Math.min(80, Math.round(scoreRef.current / 2)));
+        setBest((b) => Math.max(b, scoreRef.current));
+      }
+    }, 250);
     return () => clearInterval(t);
-  }, [phase]);
-  useEffect(() => {
-    if (phase === "play" && left <= 0) {
-      setPhase("over");
-      fx.win();
-      app.addXp(Math.min(80, Math.round(score / 2)));
-      best.current = Math.max(best.current, score);
-    }
-  }, [left, phase]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [phase]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const answer = useCallback(
     (yes: boolean) => {
@@ -117,7 +124,7 @@ export function SprintGame({ onExit }: { onExit: () => void }) {
         <div className="card animate-pop p-8 text-center">
           <div className="text-5xl">🏁</div>
           <h2 className="mt-2 text-3xl font-extrabold">{score} נקודות</h2>
-          <p className="text-muted">שיא בסשן: {best.current}</p>
+          <p className="text-muted">שיא בסשן: {Math.max(best, score)}</p>
           {mistakes.length > 0 && (
             <div className="mt-4 space-y-1 text-right text-sm">
               <div className="font-bold">טעיתם ב:</div>

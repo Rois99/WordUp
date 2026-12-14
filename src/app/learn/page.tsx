@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/AppShell";
 import { useApp } from "@/lib/store";
@@ -34,13 +34,13 @@ function Session() {
 
   const [tasks, setTasks] = useState<Task[]>(initial);
   const [idx, setIdx] = useState(0);
-  const stats = useRef({ correct: 0, answers: 0, xpStart: app.today.xp, newWords: new Set<number>() });
+  const [stats, setStats] = useState<SessionStats>(() => ({ correct: 0, answers: 0, xpStart: app.today.xp, newWords: new Set<number>() }));
   const [lastRound, setLastRound] = useState(round);
   if (lastRound !== round) {
     setLastRound(round);
     setTasks(initial);
     setIdx(0);
-    stats.current = { correct: 0, answers: 0, xpStart: app.today.xp, newWords: new Set() };
+    setStats({ correct: 0, answers: 0, xpStart: app.today.xp, newWords: new Set() });
   }
 
   const task = tasks[idx];
@@ -55,8 +55,7 @@ function Session() {
     });
 
   const onAnswer = (t: Task, r: AnswerResult | { correct: boolean; rating: Rating }) => {
-    stats.current.answers++;
-    if (r.correct) stats.current.correct++;
+    setStats((s) => ({ ...s, answers: s.answers + 1, correct: s.correct + (r.correct ? 1 : 0) }));
     if (t.graded) app.grade(t.wordId, r.rating);
     if (!r.correct) {
       if (t.kind === "check") insertLater({ kind: "intro", wordId: t.wordId, graded: false }, 1);
@@ -66,7 +65,7 @@ function Session() {
   };
 
   if (done) {
-    return <Summary stats={stats.current} total={tasks.length} onMore={() => setRound((r) => r + 1)} />;
+    return <Summary stats={stats} onMore={() => setRound((r) => r + 1)} />;
   }
 
   const word = getWord(task.wordId);
@@ -85,7 +84,7 @@ function Session() {
           {task.kind === "intro" && (
             <IntroCard
               word={word}
-              onNext={() => { stats.current.newWords.add(word.id); next(); }}
+              onNext={() => { setStats((s) => ({ ...s, newWords: new Set(s.newWords).add(word.id) })); next(); }}
               onKnown={() => {
                 app.markAsKnown(word.id);
                 setTasks((ts) => ts.filter((t, i) => i <= idx || t.wordId !== word.id));
@@ -104,14 +103,19 @@ function Session() {
   );
 }
 
-function Summary({ stats, onMore }: { stats: { correct: number; answers: number; xpStart: number; newWords: Set<number> }; total: number; onMore: () => void }) {
+interface SessionStats {
+  correct: number;
+  answers: number;
+  xpStart: number;
+  newWords: Set<number>;
+}
+
+function Summary({ stats, onMore }: { stats: SessionStats; onMore: () => void }) {
   const app = useApp();
   const fx = useFx();
-  const fired = useRef(false);
-  if (!fired.current) {
-    fired.current = true;
-    setTimeout(() => fx.win(), 100);
-  }
+  useEffect(() => {
+    fx.win();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const acc = stats.answers ? Math.round((stats.correct / stats.answers) * 100) : 100;
   const goalMet = app.today.xp >= app.goalXp;
   return (

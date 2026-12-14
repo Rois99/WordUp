@@ -159,7 +159,9 @@ export function IntroCard({ word, onNext, onKnown }: { word: Word; onNext: () =>
 
 function useKey(handler: (key: string) => void) {
   const ref = useRef(handler);
-  ref.current = handler;
+  useEffect(() => {
+    ref.current = handler;
+  });
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement)?.tagName === "TEXTAREA") return;
@@ -193,13 +195,11 @@ export function MultipleChoice({
   const fx = useFx();
   const options = useMemo(() => shuffle([word, ...distractors(word, 3)]), [word]);
   const [picked, setPicked] = useState<number | null>(null);
-  const start = useRef(Date.now());
+  // Parents render each question with a fresh `key`, so state starts clean per word.
+  const [start] = useState(() => Date.now());
   const result = useRef<AnswerResult | null>(null);
 
   useEffect(() => {
-    start.current = Date.now();
-    setPicked(null);
-    result.current = null;
     if (direction === "en-he") fx.say(word.en);
   }, [word.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -208,7 +208,7 @@ export function MultipleChoice({
       if (picked !== null) return;
       setPicked(id);
       const correct = id === word.id;
-      const fast = Date.now() - start.current < 6000;
+      const fast = Date.now() - start < 6000;
       const rating: Rating = correct ? (fast ? 3 : 2) : 1;
       result.current = { correct, rating };
       if (correct) {
@@ -217,7 +217,7 @@ export function MultipleChoice({
         if (autoAdvance) setTimeout(() => onDone(result.current!), 750);
       } else fx.wrong();
     },
-    [picked, word, fx, onDone, autoAdvance, direction],
+    [picked, word, fx, onDone, autoAdvance, direction, start],
   );
 
   useKey((k) => {
@@ -308,14 +308,10 @@ export function TypeAnswer({ word, onDone }: { word: Word; onDone: (r: AnswerRes
   const [value, setValue] = useState("");
   const [hints, setHints] = useState(0);
   const [result, setResult] = useState<null | { correct: boolean; typo: boolean; rating: Rating }>(null);
-  const start = useRef(Date.now());
+  const [start] = useState(() => Date.now());
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    setValue("");
-    setHints(0);
-    setResult(null);
-    start.current = Date.now();
     inputRef.current?.focus();
   }, [word.id]);
 
@@ -334,7 +330,7 @@ export function TypeAnswer({ word, onDone }: { word: Word; onDone: (r: AnswerRes
     const exact = d === 0;
     const typo = !exact && t.length >= 5 && d === 1;
     const correct = exact || typo;
-    const fast = Date.now() - start.current < 9000;
+    const fast = Date.now() - start < 9000;
     const rating: Rating = !correct ? 1 : hints > 0 || typo ? 2 : fast ? 4 : 3;
     setResult({ correct, typo, rating });
     if (correct) fx.correct();
@@ -402,7 +398,6 @@ export function TypeAnswer({ word, onDone }: { word: Word; onDone: (r: AnswerRes
 /** Classic flashcard with self-rating. */
 export function Flashcard({ word, reverse = false, onRate }: { word: Word; reverse?: boolean; onRate: (r: Rating) => void }) {
   const [flipped, setFlipped] = useState(false);
-  useEffect(() => setFlipped(false), [word.id]);
   const fx = useFx();
   useEffect(() => {
     if (!reverse) fx.say(word.en);

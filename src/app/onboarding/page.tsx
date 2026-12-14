@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useApp } from "@/lib/store";
 import type { ExamType } from "@/lib/types";
@@ -115,6 +115,7 @@ export default function Onboarding() {
 
         {step === "placement" && (
           <PlacementQuestion
+            key={pl.answers.length}
             state={pl}
             onAnswer={(w, correct, skipped) => {
               const next = answerPlacement(pl, w, correct, skipped);
@@ -131,11 +132,11 @@ export default function Onboarding() {
 }
 
 function PlacementQuestion({ state, onAnswer }: { state: PlacementState; onAnswer: (w: ReturnType<typeof nextPlacementWord>, correct: boolean, skipped: boolean) => void }) {
-  const word = useMemo(() => nextPlacementWord(state), [state]);
-  const options = useMemo(() => shuffle([word, ...distractors(word, 3)]), [word]);
+  // Keyed by question number in the parent, so the word is picked once per question.
+  const [word] = useState(() => nextPlacementWord(state));
+  const [options] = useState(() => shuffle([word, ...distractors(word, 3)]));
   const [picked, setPicked] = useState<number | null>(null);
   const fx = useFx();
-  useEffect(() => setPicked(null), [word.id]);
 
   const choose = (id: number | null) => {
     if (picked !== null) return;
