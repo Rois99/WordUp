@@ -25,8 +25,12 @@ function AuthForm() {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
-    if (!/^\S+@\S+\.\S+$/.test(email)) return setError("כתובת אימייל לא תקינה");
-    if (password.length < 6) return setError("הסיסמה צריכה להכיל לפחות 6 תווים");
+    if (mode === "login") {
+      if (!email.trim() || !password) return setError("צריך למלא אימייל וסיסמה");
+    } else {
+      if (!/^\S+@\S+\.\S+$/.test(email)) return setError("כתובת אימייל לא תקינה");
+      if (password.length < 6) return setError("הסיסמה צריכה להכיל לפחות 6 תווים");
+    }
     if (mode === "signup" && !name.trim()) return setError("איך קוראים לך?");
     setBusy(true);
     try {
@@ -58,7 +62,7 @@ function AuthForm() {
             {mode === "signup" && (
               <Field label="שם" value={name} onChange={setName} placeholder="איך לקרוא לך?" autoComplete="name" />
             )}
-            <Field label="אימייל" value={email} onChange={setEmail} type="email" dir="ltr" placeholder="you@example.com" autoComplete="email" />
+            <Field label={mode === "login" ? "אימייל או שם משתמש" : "אימייל"} value={email} onChange={setEmail} type={mode === "login" ? "text" : "email"} dir="ltr" placeholder="you@example.com" autoComplete={mode === "login" ? "username" : "email"} autoCapitalize="off" />
             <Field label="סיסמה" value={password} onChange={setPassword} type="password" dir="ltr" placeholder="לפחות 6 תווים" autoComplete={mode === "signup" ? "new-password" : "current-password"} />
             {error && <p className="rounded-xl bg-rose-100 p-3 text-sm font-semibold text-rose-500">{error}</p>}
             <Button type="submit" size="lg" className="w-full" disabled={busy}>

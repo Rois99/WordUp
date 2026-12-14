@@ -42,6 +42,9 @@ function uuid() {
   return crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
+/** Built-in test accounts for local mode (username -> password). */
+const DEMO_ACCOUNTS: Record<string, string> = { shmulik: "1" };
+
 export class LocalRepo implements Repo {
   readonly kind = "local" as const;
 
@@ -64,7 +67,12 @@ export class LocalRepo implements Repo {
 
   async signIn(email: string, password: string): Promise<AuthUser> {
     const users = read<Record<string, StoredUser>>(K.users, {});
-    const u = users[email.trim().toLowerCase()];
+    const key = email.trim().toLowerCase();
+    if (!users[key] && DEMO_ACCOUNTS[key] !== undefined && DEMO_ACCOUNTS[key] === password) {
+      const au = await this.signUp(key, password);
+      return au;
+    }
+    const u = users[key];
     if (!u || (await sha256(u.salt + password)) !== u.hash) throw new AuthError("אימייל או סיסמה שגויים");
     const au = { id: u.id, email: u.email };
     write(K.session, au);

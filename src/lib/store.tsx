@@ -168,6 +168,22 @@ export function AppProvider({ children }: { children: ReactNode }) {
     },
     async signIn(email, password) {
       const user = await repo.signIn(email, password);
+      if (!(await repo.loadProfile(user.id))) {
+        // e.g. a built-in test account logging in for the first time on this device
+        await repo.saveProfile({
+          id: user.id,
+          email: user.email,
+          displayName: user.email.split("@")[0],
+          examType: "psychometric",
+          examDate: null,
+          dailyMinutes: 20,
+          onboarded: false,
+          placementDone: false,
+          levelEstimates: {},
+          createdAt: new Date().toISOString(),
+          soundOn: true,
+        });
+      }
       await loadUser(user);
     },
     async signOut() {
